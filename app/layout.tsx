@@ -1,7 +1,10 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { Inter, Playfair_Display, Roboto_Mono } from "next/font/google";
 import "./globals.css";
 import { cn } from "@/lib/utils";
+import { AuthSuccessToast } from "@/components/auth/auth-success-toast";
+import { Toaster } from "@/components/ui/toast";
 
 const inter = Inter({
   variable: "--font-inter",
@@ -33,7 +36,13 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="fr"
       className={cn("h-full antialiased", inter.variable, playfair.variable, robotoMono.variable)}
     >
-      <body className="min-h-full flex flex-col">{children}</body>
+      <body className="min-h-full flex flex-col">
+        {children}
+        <Suspense fallback={null}>
+          <AuthSuccessToast />
+        </Suspense>
+        <Toaster />
+      </body>
     </html>
   );
 }

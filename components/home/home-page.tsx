@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { Countdown } from "@/components/home/countdown";
@@ -221,8 +222,8 @@ export function HomePage() {
             ))}
           </nav>
 
-          <a
-            href="#inscription"
+          <Link
+            href="/auth"
             className={cn(
               buttonVariants(),
               "h-9 shrink-0 rounded-pill bg-white px-3.5 text-xs font-semibold whitespace-nowrap text-blue-950 transition-colors hover:bg-sky-100 sm:h-10 sm:px-5 sm:text-sm",
@@ -230,7 +231,7 @@ export function HomePage() {
           >
             S&apos;inscrire
             <ArrowUpRight className="hidden size-4 sm:block" aria-hidden />
-          </a>
+          </Link>
         </div>
       </header>
 
