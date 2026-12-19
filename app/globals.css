@@ -1,26 +1,739 @@
 @import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
+
+/* ==========================================================================
+   Christmas Dev Challenge — tokens du design system (couleurs, polices,
+   typographie, espacements, rayons). Thème shadcn/ui aligné sur ces tokens.
+   ========================================================================== */
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  /* --- Palette de Noël --- */
+  --pine-900: #0f2a1f;
+  --pine-800: #1b4332; /* vert sapin principal */
+  --pine-700: #2d6a4f;
+  --pine-100: #eaf3ee;
+  --burgundy-800: #6e1719;
+  --burgundy-700: #9b2226; /* bordeaux */
+  --burgundy-100: #f8e8e8;
+  --gold-700: #7a5e1e; /* or foncé : labels, focus */
+  --gold-600: #b08938; /* or */
+  --gold-200: #e9d8a6;
+  --gold-50: #fff8e6;
+
+  /* --- Neutres chauds --- */
+  --cream-50: #faf7f4; /* fond de page */
+  --cream-100: #efe8df;
+  --sand-200: #e3d9cc; /* bordures fines */
+  --sand-300: #cfc3b5;
+  --bark-600: #5e5048; /* texte secondaire */
+  --ink-900: #2d1f1a; /* texte principal */
+  --white: #ffffff;
+
+  /* --- Accents secondaires de la charte --- */
+  --brown-600: #795548;
+  --tan-300: #d2b48c;
+  --mint-200: #b2dfdb;
+  --rose-300: #f4a3a6;
+
+  /* --- Palette chaude de la landing (charte Obed) --- */
+  --orange-600: #ea580c;
+  --orange-500: #f97316; /* orange principal */
+  --orange-300: #fdba74; /* orange clair : accents de texte */
+  --orange-100: #ffedd5;
+  --cocoa-950: #1a1210; /* fond de la landing */
+  --cocoa-900: #2d1f1a;
+  --cocoa-700: #4a342c;
+
+  --winter-950: #050a1a;
+  --winter-900: #0b1533;
+  --ice-200: #e0f2fe;
+
+  /* --- Verre (glassmorphism) --- */
+  --glass-bg: rgb(255 255 255 / 0.07);
+  --glass-bg-strong: rgb(255 255 255 / 0.1);
+  --glass-border: rgb(255 255 255 / 0.16);
+  --glass-highlight: rgb(255 255 255 / 0.28);
+  --night: #1a1210;
+
+  /* --- Thème shadcn/ui --- */
+  --background: var(--cream-50);
+  --foreground: var(--ink-900);
+  --card: var(--white);
+  --card-foreground: var(--ink-900);
+  --popover: var(--white);
+  --popover-foreground: var(--ink-900);
+  --primary: var(--pine-800);
+  --primary-foreground: var(--cream-50);
+  --secondary: var(--burgundy-700);
+  --secondary-foreground: var(--white);
+  --muted: var(--cream-100);
+  --muted-foreground: var(--bark-600);
+  --accent: var(--gold-200);
+  --accent-foreground: var(--ink-900);
+  --destructive: var(--burgundy-700);
+  --border: var(--sand-200);
+  --input: var(--sand-300);
+  --ring: var(--gold-700);
+  --chart-1: var(--pine-800);
+  --chart-2: var(--burgundy-700);
+  --chart-3: var(--gold-600);
+  --chart-4: var(--pine-700);
+  --chart-5: var(--brown-600);
+  --radius: 0.75rem;
+  --sidebar: var(--cream-100);
+  --sidebar-foreground: var(--ink-900);
+  --sidebar-primary: var(--pine-800);
+  --sidebar-primary-foreground: var(--cream-50);
+  --sidebar-accent: var(--gold-200);
+  --sidebar-accent-foreground: var(--ink-900);
+  --sidebar-border: var(--sand-200);
+  --sidebar-ring: var(--gold-700);
+
+  /* --- Typographie ---
+     Les variables --font-inter, --font-playfair et --font-roboto-mono sont
+     fournies par next/font dans app/layout.tsx (auto-hébergement des polices). */
+  --font-body: var(--font-inter), "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-display: var(--font-playfair), "Playfair Display", Georgia, "Times New Roman", serif;
+  --font-code: var(--font-roboto-mono), "Roboto Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* --- Espacements (base 4 px) --- */
+  --spacing: 0.25rem;
+
+  /* --- Mise en page --- */
+  --container-max: 72rem;
 }
 
 @theme inline {
+  /* Polices */
+  --font-sans: var(--font-body);
+  --font-heading: var(--font-display);
+  --font-mono: var(--font-code);
+
+  /* Palette */
+  --color-pine-900: var(--pine-900);
+  --color-pine-800: var(--pine-800);
+  --color-pine-700: var(--pine-700);
+  --color-pine-100: var(--pine-100);
+  --color-burgundy-800: var(--burgundy-800);
+  --color-burgundy-700: var(--burgundy-700);
+  --color-burgundy-100: var(--burgundy-100);
+  --color-gold-700: var(--gold-700);
+  --color-gold-600: var(--gold-600);
+  --color-gold-200: var(--gold-200);
+  --color-gold-50: var(--gold-50);
+  --color-cream-50: var(--cream-50);
+  --color-cream-100: var(--cream-100);
+  --color-sand-200: var(--sand-200);
+  --color-sand-300: var(--sand-300);
+  --color-bark-600: var(--bark-600);
+  --color-ink-900: var(--ink-900);
+  --color-brown-600: var(--brown-600);
+  --color-tan-300: var(--tan-300);
+  --color-mint-200: var(--mint-200);
+  --color-rose-300: var(--rose-300);
+  --color-orange-600: var(--orange-600);
+  --color-orange-500: var(--orange-500);
+  --color-orange-300: var(--orange-300);
+  --color-orange-100: var(--orange-100);
+  --color-cocoa-950: var(--cocoa-950);
+  --color-cocoa-900: var(--cocoa-900);
+  --color-cocoa-700: var(--cocoa-700);
+  --color-night: var(--night);
+
+  /* Thème shadcn/ui */
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+
+  /* Échelle typographique : text-display, text-h1, text-h2, ... */
+  --text-display: 4.5rem;
+  --text-display--line-height: 1.05;
+  --text-h1: 3.5rem;
+  --text-h1--line-height: 1.1;
+  --text-h2: 2.5rem;
+  --text-h2--line-height: 1.15;
+  --text-h3: 1.75rem;
+  --text-h3--line-height: 1.25;
+  --text-h4: 1.25rem;
+  --text-h4--line-height: 1.35;
+  --text-body-lg: 1.125rem;
+  --text-body-lg--line-height: 1.7;
+  --text-body: 1rem;
+  --text-body--line-height: 1.65;
+  --text-body-sm: 0.875rem;
+  --text-body-sm--line-height: 1.55;
+  --text-label: 0.75rem;
+  --text-label--line-height: 1.4;
+
+  /* Rayons */
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+  --radius-pill: 9999px;
+
+  --container-site: var(--container-max);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    @apply font-sans;
+    color-scheme: light;
+  }
+  body {
+    @apply bg-background text-foreground;
+    background-image:
+      linear-gradient(to right, rgb(27 67 50 / 0.045) 1px, transparent 1px),
+      linear-gradient(to bottom, rgb(27 67 50 / 0.045) 1px, transparent 1px);
+    background-size: 40px 40px;
+  }
+  h1,
+  h2,
+  h3 {
+    @apply font-heading;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* ==========================================================================
+   Landing — fond nocturne, verre et animations
+   ========================================================================== */
+
+.landing-night {
+  background:
+    radial-gradient(ellipse at top, #3a261e 0%, var(--cocoa-950) 60%),
+    var(--cocoa-950);
+}
+
+/* --- Landing hivernale : bleu nuit, glace et verre --- */
+.landing-winter {
+  --glass-bg: rgb(219 234 254 / 0.06);
+  --glass-bg-strong: rgb(219 234 254 / 0.1);
+  --glass-border: rgb(219 234 254 / 0.2);
+  --glass-highlight: rgb(255 255 255 / 0.35);
+  background:
+    radial-gradient(ellipse 90% 60% at 50% 0%, #1e3a8a 0%, transparent 70%),
+    linear-gradient(180deg, #0b1533 0%, #070d22 55%, #050a1a 100%);
+}
+
+.landing-winter .glass-hover:hover {
+  border-color: rgb(186 230 253 / 0.5);
+}
+
+.outline-word {
+  color: transparent;
+  -webkit-text-stroke: 1.5px rgb(224 242 254 / 0.75);
+}
+
+.aurora {
+  background:
+    radial-gradient(ellipse 40% 60% at 30% 40%, rgb(125 211 252 / 0.18), transparent 70%),
+    radial-gradient(ellipse 35% 50% at 70% 30%, rgb(129 140 248 / 0.2), transparent 70%);
+  filter: blur(40px);
+  animation: aurora 14s ease-in-out infinite alternate;
+}
+
+@keyframes aurora {
+  from { transform: translate3d(-4%, 0, 0) skewX(-6deg); opacity: 0.7; }
+  to { transform: translate3d(4%, 3%, 0) skewX(6deg); opacity: 1; }
+}
+
+.glow-pulse { animation: glow-pulse 5s ease-in-out infinite; }
+@keyframes glow-pulse {
+  0%, 100% { opacity: 0.6; }
+  50% { opacity: 1; }
+}
+
+
+.glass {
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  box-shadow:
+    inset 0 1px 0 var(--glass-highlight),
+    0 20px 50px -24px rgb(0 0 0 / 0.55);
+  -webkit-backdrop-filter: blur(18px) saturate(150%);
+  backdrop-filter: blur(18px) saturate(150%);
+}
+
+.glass-strong {
+  background:
+    linear-gradient(135deg, rgb(255 255 255 / 0.14), rgb(255 255 255 / 0.04));
+  border: 1px solid var(--glass-border);
+  box-shadow:
+    inset 0 1px 0 var(--glass-highlight),
+    inset 0 -1px 0 rgb(255 255 255 / 0.05),
+    0 30px 80px -30px rgb(0 0 0 / 0.7);
+  -webkit-backdrop-filter: blur(26px) saturate(160%);
+  backdrop-filter: blur(26px) saturate(160%);
+}
+
+.glass-hover {
+  transition:
+    transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1),
+    border-color 0.45s,
+    background-color 0.45s,
+    box-shadow 0.45s;
+}
+
+.glass-hover:hover {
+  border-color: rgb(186 230 253 / 0.45);
+  background-color: rgb(255 255 255 / 0.11);
+  box-shadow:
+    inset 0 1px 0 var(--glass-highlight),
+    0 30px 60px -24px rgb(0 0 0 / 0.65),
+    0 0 40px -12px rgb(125 211 252 / 0.3);
+}
+
+.orb {
+  filter: blur(90px);
+  will-change: transform;
+}
+
+.orb-a { animation: orb-a 18s ease-in-out infinite alternate; }
+.orb-b { animation: orb-b 22s ease-in-out infinite alternate; }
+.orb-c { animation: orb-c 16s ease-in-out infinite alternate; }
+
+@keyframes orb-a {
+  from { transform: translate3d(0, 0, 0) scale(1); }
+  to { transform: translate3d(80px, 60px, 0) scale(1.15); }
+}
+@keyframes orb-b {
+  from { transform: translate3d(0, 0, 0) scale(1.1); }
+  to { transform: translate3d(-90px, 40px, 0) scale(0.9); }
+}
+@keyframes orb-c {
+  from { transform: translate3d(0, 0, 0) scale(0.95); }
+  to { transform: translate3d(60px, -70px, 0) scale(1.2); }
+}
+
+.snowflake {
+  animation-name: snowfall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+@keyframes snowfall {
+  0% { transform: translate3d(0, -5vh, 0); }
+  100% { transform: translate3d(40px, 105vh, 0); }
+}
+
+.rise {
+  animation: rise 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+@keyframes rise {
+  from { opacity: 0; transform: translate3d(0, 28px, 0); filter: blur(6px); }
+  to { opacity: 1; transform: none; filter: blur(0); }
+}
+
+.float-slow { animation: float 7s ease-in-out infinite; }
+.float-slower { animation: float 9s ease-in-out infinite reverse; }
+
+@keyframes float {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 0 -12px; }
+}
+
+.tree-light { animation: twinkle 2.4s ease-in-out infinite; }
+.tree-star { display: inline-block; animation: star 3s ease-in-out infinite; }
+
+@keyframes twinkle {
+  0%, 100% { opacity: 1; text-shadow: 0 0 8px currentColor; }
+  50% { opacity: 0.35; text-shadow: none; }
+}
+@keyframes star {
+  0%, 100% { transform: scale(1) rotate(0); text-shadow: 0 0 10px currentColor; }
+  50% { transform: scale(1.35) rotate(20deg); text-shadow: 0 0 22px currentColor; }
+}
+
+.cursor-blink { animation: blink 1s steps(2, start) infinite; }
+@keyframes blink { to { visibility: hidden; } }
+
+.marquee { animation: marquee 32s linear infinite; }
+@keyframes marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+.garland { animation: garland 1.6s linear infinite; }
+@keyframes garland {
+  to { stroke-dashoffset: -24; }
+}
+
+.glass-shine {
+  position: relative;
+  overflow: hidden;
+}
+.glass-shine::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 30%, rgb(255 255 255 / 0.25) 50%, transparent 70%);
+  transform: translateX(-100%);
+  animation: shimmer 3.2s ease-in-out infinite;
+}
+@keyframes shimmer {
+  0%, 40% { transform: translateX(-100%); }
+  80%, 100% { transform: translateX(100%); }
+}
+
+/* Apparition au défilement : activée seulement quand le script est chargé,
+   pour que le contenu reste visible sans JavaScript. */
+.reveal-ready .reveal {
+  opacity: 0;
+  translate: 0 48px;
+  filter: blur(8px);
+  transition:
+    opacity 0.9s cubic-bezier(0.2, 0.8, 0.2, 1),
+    translate 0.9s cubic-bezier(0.2, 0.8, 0.2, 1),
+    filter 0.9s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.reveal-ready .reveal.is-visible {
+  opacity: 1;
+  translate: 0 0;
+  filter: blur(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .orb-a, .orb-b, .orb-c, .aurora, .glow-pulse, .snowflake, .rise, .float-slow, .float-slower,
+  .tree-light, .tree-star, .cursor-blink, .marquee, .garland, .glass-shine::after {
+    animation: none !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal-ready .reveal {
+    opacity: 1;
+    translate: none;
+    filter: none;
+    transition: none;
+  }
+}
+
+/* ==========================================================================
+   Refonte � boule � neige � : globe de verre, boules suspendues, guirlande
+   ========================================================================== */
+
+.serif-italic {
+  font-family: var(--font-display);
+  font-style: italic;
+}
+
+.grain {
+  opacity: 0.07;
+  mix-blend-mode: screen;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Boule � neige */
+.globe-sphere {
+  background:
+    radial-gradient(circle at 32% 24%, rgb(255 255 255 / 0.32), transparent 34%),
+    radial-gradient(circle at 50% 60%, rgb(147 197 253 / 0.22), rgb(30 58 138 / 0.18) 62%, rgb(15 23 42 / 0.35) 100%);
+  border: 1px solid rgb(255 255 255 / 0.38);
+  box-shadow:
+    inset 0 2px 0 rgb(255 255 255 / 0.55),
+    inset -28px -36px 70px rgb(2 6 23 / 0.45),
+    inset 22px 18px 50px rgb(255 255 255 / 0.16),
+    0 50px 90px -30px rgb(0 0 0 / 0.65),
+    0 0 80px -20px rgb(125 211 252 / 0.45);
+  -webkit-backdrop-filter: blur(10px) saturate(150%);
+  backdrop-filter: blur(10px) saturate(150%);
+}
+
+.globe-shine {
+  background:
+    radial-gradient(ellipse 28% 16% at 30% 20%, rgb(255 255 255 / 0.55), transparent 70%),
+    radial-gradient(ellipse 60% 30% at 50% 100%, rgb(224 242 254 / 0.18), transparent 70%);
+}
+
+.globe-foot {
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.28), rgb(147 197 253 / 0.08));
+  border: 1px solid rgb(255 255 255 / 0.28);
+  border-top: 0;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.35), 0 24px 40px -20px rgb(0 0 0 / 0.6);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+}
+
+.orbit-spin {
+  transform-origin: 50% 50%;
+  animation: orbit-spin 40s linear infinite;
+}
+
+@keyframes orbit-spin {
+  to { transform: rotate(360deg); }
+}
+
+/* Bandeau inverse */
+.marquee-reverse {
+  animation: marquee-reverse 38s linear infinite;
+}
+
+@keyframes marquee-reverse {
+  from { transform: translateX(-50%); }
+  to { transform: translateX(0); }
+}
+
+
+/* ==========================================================================
+   StoryScroll (Lenis + GSAP ScrollTrigger) : grammaire d'animation inspirée
+   de la vidéo de référence, en palette bleu nuit / glace / verre dépoli
+   ========================================================================== */
+
+/* Mode épinglé GSAP pour « Quatre jours, une histoire » */
+.gsap-dates-pinned .dates-stage {
+  position: relative;
+  min-height: 22rem;
+}
+
+@media (min-width: 640px) {
+  .gsap-dates-pinned .dates-stage {
+    min-height: 24rem;
+  }
+}
+
+.gsap-dates-pinned .dates-stage-item {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  will-change: transform, opacity, filter;
+}
+
+/* Nœuds du chemin courbe SVG */
+.date-day-finale {
+  background: linear-gradient(180deg, #ffffff 10%, #bae6fd 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.criterion-index {
+  color: transparent;
+  -webkit-text-stroke: 1.25px rgb(186 230 253 / 0.35);
+  transition: -webkit-text-stroke-color 0.45s ease;
+}
+
+.glass-hover:hover .criterion-index {
+  -webkit-text-stroke-color: rgb(224 242 254 / 0.72);
+}
+
+.finale-card {
+  background:
+    radial-gradient(ellipse 65% 80% at 85% 15%, rgb(56 189 248 / 0.18), transparent 65%),
+    radial-gradient(ellipse 55% 75% at 10% 90%, rgb(99 102 241 / 0.16), transparent 65%),
+    linear-gradient(135deg, rgb(255 255 255 / 0.11), rgb(219 234 254 / 0.03));
+  border: 1px solid rgb(219 234 254 / 0.24);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.35),
+    0 36px 90px -30px rgb(0 0 0 / 0.75);
+  -webkit-backdrop-filter: blur(26px) saturate(160%);
+  backdrop-filter: blur(26px) saturate(160%);
+}
+
+/* Particules glacées subtiles dans le pied de page */
+.footer-particle {
+  animation: footer-drift 7s ease-in-out infinite alternate;
+}
+
+@keyframes footer-drift {
+  from {
+    transform: translate3d(0, 6px, 0);
+    opacity: 0.25;
+  }
+  to {
+    transform: translate3d(0, -10px, 0);
+    opacity: 0.75;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .orbit-spin,
+  .marquee-reverse,
+  .footer-particle {
+    animation: none !important;
+  }
+}
+
+/* ==========================================================================
+   v2 : repères du chemin révélés seulement une fois atteints, filets éditoriaux,
+   odomètre, voile sous l'en-tête fixe pour que les titres restent lisibles
+   ========================================================================== */
+
+.odometer-window {
+  -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 18%, #000 82%, transparent 100%);
+  mask-image: linear-gradient(180deg, transparent 0%, #000 18%, #000 82%, transparent 100%);
+}
+
+.rule-row::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background: linear-gradient(90deg, rgb(186 230 253 / 0.07), transparent 70%);
+  transition: opacity 0.45s ease;
+}
+
+.rule-row:hover::before {
+  opacity: 1;
+}
+
+/* Voile discret sous la barre fixe : le contenu qui passe dessous s'estompe
+   au lieu de se superposer au logo. */
+body.past-hero::before {
+  content: "";
+  position: fixed;
+  inset: 0 0 auto 0;
+  height: 5.5rem;
+  z-index: 30;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgb(11 21 51 / 0.92) 0%, rgb(11 21 51 / 0.7) 55%, rgb(11 21 51 / 0) 100%);
+}
+
+/* ==========================================================================
+   v3 : manifeste « À déposer sur la plateforme » + vitrine des deux liens,
+   scène « Décembre 2026 » centrée
+   ========================================================================== */
+
+.manifesto-mask {
+  display: block;
+  overflow: hidden;
+}
+
+/* Scène centrée des dates */
+.gsap-dates-pinned .dates-stage {
+  min-height: 10.5rem;
+}
+
+@media (min-width: 640px) {
+  .gsap-dates-pinned .dates-stage {
+    min-height: 11.5rem;
+  }
+}
+
+.gsap-dates-pinned .dates-stage-item {
+  justify-content: center;
+  align-items: flex-start;
+}
+
+
+/* v5 : « Quatre jours, une histoire » en 5 temps, révélations par masque */
+.dates-mask {
+  overflow: hidden;
+}
+
+.gsap-dates-pinned .dates-canvas {
+  min-height: calc(100svh - 12rem);
+}
+
+.gsap-dates-pinned .dates-intro {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.gsap-dates-pinned .dates-stage {
+  position: absolute;
+  inset: 0;
+  min-height: 0;
+}
+
+.gsap-dates-pinned .dates-stage-item {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* v8 : « Quatre jours, une histoire » — un seul panneau visible à la fois, transitions horizontales */
+.dates-panel {
+  min-height: 100svh;
+}
+
+.gsap-dates-pinned .dates-section {
+  height: 100svh;
+}
+
+.gsap-dates-pinned .dates-track {
+  position: relative;
+  width: 100%;
+  height: 100svh;
+}
+
+.gsap-dates-pinned .dates-panel {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100svh;
+  overflow: hidden;
+  will-change: transform, opacity;
+}
+
+/* v8 : section « Rejoindre le groupe » */
+.criteria-glass {
+  background:
+    radial-gradient(ellipse 60% 80% at 90% 10%, rgb(56 189 248 / 0.14), transparent 65%),
+    linear-gradient(140deg, rgb(255 255 255 / 0.09), rgb(219 234 254 / 0.03));
+  border: 1px solid rgb(219 234 254 / 0.2);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.28),
+    0 36px 90px -34px rgb(2 6 23 / 0.8);
+  -webkit-backdrop-filter: blur(24px) saturate(160%);
+  backdrop-filter: blur(24px) saturate(160%);
+}
+
+.group-button {
+  transition:
+    transform 0.45s ease,
+    background-color 0.45s ease,
+    border-color 0.45s ease,
+    box-shadow 0.45s ease;
+}
+
+.group-button:hover {
+  transform: translateY(-2px);
+  border-color: rgb(186 230 253 / 0.7);
+  box-shadow: 0 0 36px -8px rgb(125 211 252 / 0.55);
 }
