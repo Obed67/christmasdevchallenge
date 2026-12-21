@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { Countdown } from "@/components/home/countdown";
@@ -221,8 +222,8 @@ export function HomePage() {
             ))}
           </nav>
 
-          <a
-            href="#inscription"
+          <Link
+            href="/auth"
             className={cn(
               buttonVariants(),
               "h-9 shrink-0 rounded-pill bg-white px-3.5 text-xs font-semibold whitespace-nowrap text-blue-950 transition-colors hover:bg-sky-100 sm:h-10 sm:px-5 sm:text-sm",
@@ -230,7 +231,7 @@ export function HomePage() {
           >
             S&apos;inscrire
             <ArrowUpRight className="hidden size-4 sm:block" aria-hidden />
-          </a>
+          </Link>
         </div>
       </header>
 
@@ -593,15 +594,14 @@ export function HomePage() {
                     </p>
 
                     <div className="mt-7 flex flex-wrap items-center gap-4 sm:mt-8">
-                      {/* Le lien du groupe sera branché ici plus tard (href / onClick). Aucun lien actif pour l'instant. */}
-                      <button
-                        type="button"
-                        aria-disabled="true"
-                        className="group-button glass-shine glass-strong inline-flex min-h-13 cursor-default items-center justify-center gap-3 rounded-pill border-sky-200/40 px-6 py-3 text-base font-semibold whitespace-nowrap text-white max-[359px]:w-full sm:min-h-14 sm:px-7 sm:text-lg"
+                      <a
+                        href="https://chat.whatsapp.com/JlUWg6r2KyIHga8yFuhs9e?s=cl&p=a&iam=2"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="group-button glass-shine glass-strong inline-flex min-h-13 items-center justify-center rounded-pill border-sky-200/40 px-6 py-3 text-base font-semibold whitespace-nowrap text-white max-[359px]:w-full sm:min-h-14 sm:px-7 sm:text-lg"
                       >
                         Rejoindre le groupe
-                        <ArrowUpRight className="size-5" aria-hidden />
-                      </button>
+                      </a>
                     </div>
                   </div>
                 </div>
