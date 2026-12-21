@@ -26,8 +26,8 @@ const COPY: Record<AuthMode, { lead: string; accent: string; subtitle: string; m
   signup: {
     lead: "Entre dans",
     accent: "le défi.",
-    subtitle: "Crée ton compte et prépare ton sapin de Noël web.",
-    mobileLead: "Crée ton compte et prépare ton sapin de Noël web.",
+    subtitle: "Les inscriptions sont ouvertes. Crée ton compte : le défi commence le 22 décembre à 00h00.",
+    mobileLead: "Inscriptions ouvertes. Le défi commence le 22 décembre à 00h00.",
   },
   login: {
     lead: "Content de",
@@ -227,7 +227,7 @@ export function AuthPage() {
           password,
           options: {
             data: { full_name: values.fullName.trim() },
-            emailRedirectTo: getCallbackUrl("/"),
+            emailRedirectTo: getCallbackUrl("/dashboard"),
           },
         });
 
@@ -241,7 +241,7 @@ export function AuthPage() {
         }
 
         if (isExistingSignup(data.user, data.session)) {
-          toastError("User already registered");
+          toastError("Un compte existe déjà avec cet e-mail.");
           switchMode("login");
           router.push("/auth?mode=connexion");
           return;

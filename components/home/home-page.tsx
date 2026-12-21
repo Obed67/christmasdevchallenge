@@ -10,13 +10,14 @@ import { FaqAccordion, type FaqItem } from "@/components/home/faq-accordion";
 import { StoryScroll } from "@/components/home/story-scroll";
 import { cn } from "@/lib/utils";
 
-const CHALLENGE_START = "2026-12-21T00:00:00+01:00";
+const CHALLENGE_START = "2026-12-22T00:00:00+01:00";
 
 const ticker = [
   "Un sapin de Noël",
   "Technologie libre",
   "Chacun de son côté",
-  "21 → 23 décembre",
+  "Inscriptions le 21",
+  "Défi du 22 au 23 décembre",
   "Code public sur GitHub",
   "Seul le rendu compte",
 ];
@@ -47,10 +48,10 @@ const rules = [
 const dates = [
   {
     step: "01",
-    day: "21",
-    weekday: "Lundi",
+    day: "22",
+    weekday: "Mardi",
     title: "Le challenge commence",
-    text: "Tu commences ta plateforme pour présenter ton sapin de Noël.",
+    text: "À 00h00, tu commences ta plateforme pour présenter ton sapin de Noël.",
     highlight: false,
     cx: 24,
     cy: 42,
@@ -181,7 +182,7 @@ const faqItems: readonly FaqItem[] = [
   {
     question: "Comment participer concrètement ?",
     answer:
-      "Il te suffit de rejoindre le groupe des participants. Le lien de soumission et toutes les annonces officielles y seront partagés.",
+      "Les inscriptions démarrent le 21 décembre. Il te suffit ensuite de rejoindre le groupe des participants. Le lien de soumission et toutes les annonces officielles y seront partagés.",
   },
 ] as const;
 
@@ -240,12 +241,12 @@ export function HomePage() {
         <section className="relative flex min-h-[100svh] flex-col justify-center overflow-hidden px-5 pt-24 pb-12 sm:px-8 md:block md:pt-28 md:pb-10 lg:pt-28">
           <div className="relative mx-auto grid w-full max-w-[88rem] items-center gap-6 lg:min-h-[calc(100svh-7rem)] lg:grid-cols-[1.05fr_0.95fr]">
             <div className="relative z-20 order-2 lg:order-1">
-              <h1 className="rise font-sans leading-[1] font-black tracking-[-0.06em]" style={{ animationDelay: "0.1s" }}>
-                <span className="block text-[clamp(3.1rem,9.5vw,8.5rem)]">Code ton</span>
-                <span className="serif-italic mt-1 ml-[0.12em] block text-[clamp(3.6rem,12vw,11rem)] leading-[1.02] font-normal tracking-[-0.03em] text-sky-100">
+              <h1 className="rise font-sans leading-[0.95] font-black tracking-[-0.06em]" style={{ animationDelay: "0.1s" }}>
+                <span className="block text-[clamp(3.1rem,9.5vw,8.5rem)] leading-[0.92]">Code ton</span>
+                <span className="serif-italic -mt-[0.1em] ml-[0.12em] block text-[clamp(3.6rem,12vw,11rem)] leading-[0.9] font-normal tracking-[-0.03em] text-sky-100">
                   sapin
                 </span>
-                <span className="outline-word mt-2 block text-[clamp(3.1rem,9.5vw,8.5rem)] leading-[1.05]">de Noël.</span>
+                <span className="outline-word mt-2.5 block text-[clamp(3.1rem,9.5vw,8.5rem)] leading-[1.02]">de Noël.</span>
               </h1>
               <p className="rise mt-6 max-w-md text-base leading-relaxed text-sky-100/80 sm:mt-7 sm:text-lg" style={{ animationDelay: "0.2s" }}>
                 Un défi tranquille et fun : créer une plateforme pour présenter un sapin de Noël, tout simplement.
@@ -279,13 +280,13 @@ export function HomePage() {
                 className="glass-strong absolute -bottom-2 -left-6 z-10 hidden rounded-[1.5rem] px-5 py-4 md:block lg:-left-16"
                 aria-hidden={false}
               >
-                <Countdown target={CHALLENGE_START} compact />
+                <Countdown target={CHALLENGE_START} compact label="Début du défi · 22 déc. 00h00" />
               </div>
             </div>
           </div>
 
           <div className="glass-strong relative z-10 mx-auto mt-8 w-full max-w-md rounded-[1.5rem] px-4 py-4 min-[400px]:px-5 md:hidden">
-            <Countdown target={CHALLENGE_START} compact />
+            <Countdown target={CHALLENGE_START} compact label="Début du défi · 22 déc. 00h00" />
           </div>
         </section>
 
@@ -564,7 +565,7 @@ export function HomePage() {
                   <span className="serif-italic font-normal text-sky-100">fréquentes</span>
                 </h2>
                 <p className="mx-auto mt-4 max-w-xl text-[0.9375rem] leading-relaxed text-balance text-sky-100/75 sm:text-lg">
-                  L&apos;essentiel pour participer sereinement du 21 au 25 décembre.
+                  L&apos;essentiel pour participer sereinement : inscriptions le 21, défi du 22 au 25 décembre.
                 </p>
               </div>
 
@@ -589,7 +590,7 @@ export function HomePage() {
 
                   <div className="lg:col-span-6">
                     <p className="text-base leading-relaxed text-sky-100/80 sm:text-lg">
-                      Le challenge commence le lundi 21 décembre 2026 et il est ouvert à tous les développeurs du Bénin.
+                      Les inscriptions démarrent le lundi 21 décembre 2026. Le challenge commence le mardi 22 décembre à 00h00 et il est ouvert à tous les développeurs du Bénin.
                       Rejoins le groupe des participants pour suivre les annonces et échanger avec les autres devs.
                     </p>
 

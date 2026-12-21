@@ -20,7 +20,6 @@ async function DashboardDataBoundary({
     <DashboardShell
       user={user}
       schemaReady={initialData.schemaReady}
-      submissionDeadline={initialData.submissionDeadline}
     >
       {children}
     </DashboardShell>

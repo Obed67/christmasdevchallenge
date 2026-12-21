@@ -9,7 +9,7 @@ export function AuthCodeErrorToast() {
   const message = searchParams.get("message");
 
   useEffect(() => {
-    toastError(message || "Missing authorization code", "Erreur", "auth-code-error");
+    toastError(message || "Code d’autorisation manquant.", "Erreur", "auth-code-error");
   }, [message]);
 
   return null;
