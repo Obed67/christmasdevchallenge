@@ -80,12 +80,16 @@ export function SubmissionsView({
   const { updateSubmissionDeadline } = useDashboardMutations();
   const [query, setQuery] = React.useState("");
   const [statusFilter, setStatusFilter] = React.useState<StatusFilter>("tous");
-  const [deadlineDraft, setDeadlineDraft] = React.useState(toDatetimeLocalValue(submissionDeadline));
+  const formattedDeadline = toDatetimeLocalValue(submissionDeadline);
+  const [deadlineDraftState, setDeadlineDraftState] = React.useState({
+    source: submissionDeadline,
+    value: formattedDeadline,
+  });
+  const deadlineDraft =
+    deadlineDraftState.source === submissionDeadline
+      ? deadlineDraftState.value
+      : formattedDeadline;
   const [savingDeadline, setSavingDeadline] = React.useState(false);
-
-  React.useEffect(() => {
-    setDeadlineDraft(toDatetimeLocalValue(submissionDeadline));
-  }, [submissionDeadline]);
 
   const normalized = query.trim().toLowerCase();
   const filtered = submissions.filter((sub) => {
@@ -170,7 +174,12 @@ export function SubmissionsView({
                 type="datetime-local"
                 required
                 value={deadlineDraft}
-                onChange={(e) => setDeadlineDraft(e.target.value)}
+                onChange={(e) =>
+                  setDeadlineDraftState({
+                    source: submissionDeadline,
+                    value: e.target.value,
+                  })
+                }
                 className="h-11 rounded-xl border-white/15 bg-white/[0.06] text-white [color-scheme:dark]"
               />
             </div>

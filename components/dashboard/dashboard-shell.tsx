@@ -41,12 +41,10 @@ function getCurrentNavKey(pathname: string): DashboardRouteKey {
 export function DashboardShell({
   user,
   schemaReady,
-  submissionDeadline,
   children,
 }: {
   user: DashboardUser;
   schemaReady: boolean;
-  submissionDeadline: string | null;
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
@@ -101,19 +99,7 @@ export function DashboardShell({
           const item = navItems.find((entry) => entry.key === id);
           if (item) router.push(item.href);
         }}
-        sidebarCard={{
-          title: "Édition 2026",
-          value: "21–25 déc.",
-          detail: submissionDeadline
-            ? `Dépôt jusqu’au ${new Date(submissionDeadline).toLocaleString("fr-FR", {
-                day: "numeric",
-                month: "long",
-                hour: "2-digit",
-                minute: "2-digit",
-              })}, résultats le 25.`
-            : "Dépôt selon la date limite définie par l’admin, résultats le 25.",
-          percent: 40,
-        }}
+        sidebarCard={null}
         headerActions={<></>}
         onSignOut={handleSignOut}
         signOutDisabled={signingOut}

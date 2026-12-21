@@ -24,10 +24,26 @@ const robotoMono = Roboto_Mono({
   display: "swap",
 });
 
+const siteTitle = "Christmas Dev Challenge 2026";
+const siteDescription =
+  "Inscriptions le 21 décembre, défi du 22 au 23 décembre, résultats le 25 décembre. Un défi pour créer une plateforme qui présente un sapin de Noël.";
+
 export const metadata: Metadata = {
-  title: "Christmas Dev Challenge",
-  description:
-    "Un défi tranquille et fun entre développeurs du Bénin : créer une plateforme pour présenter un sapin de Noël.",
+  metadataBase: new URL("https://christmasdevchallenge.vercel.app"),
+  title: siteTitle,
+  description: siteDescription,
+  openGraph: {
+    title: siteTitle,
+    description: siteDescription,
+    locale: "fr_FR",
+    type: "website",
+    siteName: "Christmas Dev Challenge",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: siteTitle,
+    description: siteDescription,
+  },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

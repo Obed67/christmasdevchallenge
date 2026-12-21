@@ -5,20 +5,26 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 export function useDashboardPagination<T>(items: T[], resetKey: string, pageSize: number) {
-  const [page, setPage] = React.useState(1);
+  const [pagination, setPagination] = React.useState({ page: 1, resetKey, pageSize });
   const pageCount = Math.max(1, Math.ceil(items.length / pageSize));
-  const currentPage = Math.min(page, pageCount);
-
-  React.useEffect(() => {
-    setPage(1);
-  }, [resetKey, pageSize]);
-
-  React.useEffect(() => {
-    if (page > pageCount) setPage(pageCount);
-  }, [page, pageCount]);
-
+  const requestedPage =
+    pagination.resetKey === resetKey && pagination.pageSize === pageSize
+      ? pagination.page
+      : 1;
+  const currentPage = Math.min(requestedPage, pageCount);
   const start = (currentPage - 1) * pageSize;
   const pageItems = items.slice(start, start + pageSize);
+
+  const setPage = React.useCallback(
+    (page: number) => {
+      setPagination({
+        page: Math.min(Math.max(1, page), pageCount),
+        resetKey,
+        pageSize,
+      });
+    },
+    [pageCount, pageSize, resetKey],
+  );
 
   return {
     page: currentPage,

@@ -39,6 +39,13 @@ import {
   ChartTooltipContent,
   type ChartConfig,
 } from "@/components/ui/chart";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 
 const STATUS_COLORS = {
   inscrit: "#b9d9ea",
@@ -450,11 +457,15 @@ function ChartCard({
   children: ReactNode;
 }) {
   return (
-    <div className={`criteria-glass rounded-[1.75rem] p-6 sm:p-7 ${className ?? ""}`}>
-      <h2 className="text-lg font-semibold text-white">{title}</h2>
-      <p className="mt-1.5 text-sm leading-relaxed text-sky-100/70">{description}</p>
-      <div className="mt-5">{children}</div>
-    </div>
+    <Card className={`rounded-[1.75rem] py-6 sm:py-7 ${className ?? ""}`}>
+      <CardHeader className="px-6 sm:px-7">
+        <CardTitle className="font-sans text-lg font-semibold text-white">{title}</CardTitle>
+        <CardDescription className="text-sm leading-relaxed text-sky-100/70">
+          {description}
+        </CardDescription>
+      </CardHeader>
+      <CardContent className="px-6 sm:px-7">{children}</CardContent>
+    </Card>
   );
 }
 
@@ -468,19 +479,28 @@ function StatusPieChart({
   return (
     <ChartContainer config={statusChartConfig} className="mx-auto aspect-square h-[260px] w-full max-w-[320px]">
       <PieChart>
-        <ChartTooltip content={<ChartTooltipContent nameKey="name" hideLabel />} />
+        <ChartTooltip
+          content={
+            <ChartTooltipContent
+              nameKey="name"
+              hideLabel
+              className="border-border bg-background text-foreground"
+            />
+          }
+        />
         <Pie
           data={hasData ? data : data.map((item) => ({ ...item, value: 0.0001 }))}
           dataKey="value"
           nameKey="name"
           innerRadius={58}
+          stroke="var(--card)"
           strokeWidth={2}
         >
           {data.map((item) => (
             <Cell key={item.name} fill={item.fill} />
           ))}
         </Pie>
-        <ChartLegend content={<ChartLegendContent nameKey="name" />} />
+        <ChartLegend content={<ChartLegendContent nameKey="name" className="text-muted-foreground" />} />
       </PieChart>
     </ChartContainer>
   );
@@ -496,19 +516,28 @@ function EvalPieChart({
   return (
     <ChartContainer config={evalChartConfig} className="mx-auto aspect-square h-[260px] w-full max-w-[360px]">
       <PieChart>
-        <ChartTooltip content={<ChartTooltipContent nameKey="name" hideLabel />} />
+        <ChartTooltip
+          content={
+            <ChartTooltipContent
+              nameKey="name"
+              hideLabel
+              className="border-border bg-background text-foreground"
+            />
+          }
+        />
         <Pie
           data={hasData ? data : data.map((item) => ({ ...item, value: 0.0001 }))}
           dataKey="value"
           nameKey="name"
           innerRadius={58}
+          stroke="var(--card)"
           strokeWidth={2}
         >
           {data.map((item) => (
             <Cell key={item.name} fill={item.fill} />
           ))}
         </Pie>
-        <ChartLegend content={<ChartLegendContent nameKey="name" />} />
+        <ChartLegend content={<ChartLegendContent nameKey="name" className="text-muted-foreground" />} />
       </PieChart>
     </ChartContainer>
   );
@@ -528,10 +557,24 @@ function CountBarChart({
   return (
     <ChartContainer config={config} className="aspect-auto h-[260px] w-full">
       <BarChart data={data} margin={{ left: 8, right: 8 }}>
-        <CartesianGrid vertical={false} />
-        <XAxis dataKey="label" tickLine={false} axisLine={false} tickMargin={8} />
-        <YAxis allowDecimals={false} tickLine={false} axisLine={false} width={32} />
-        <ChartTooltip content={<ChartTooltipContent />} />
+        <CartesianGrid vertical={false} stroke="var(--border)" />
+        <XAxis
+          dataKey="label"
+          tickLine={false}
+          axisLine={false}
+          tickMargin={8}
+          tick={{ fill: "var(--muted-foreground)", fontSize: 12 }}
+        />
+        <YAxis
+          allowDecimals={false}
+          tickLine={false}
+          axisLine={false}
+          width={32}
+          tick={{ fill: "var(--muted-foreground)", fontSize: 12 }}
+        />
+        <ChartTooltip
+          content={<ChartTooltipContent className="border-border bg-background text-foreground" />}
+        />
         <Bar dataKey="count" fill="var(--color-count)" radius={[8, 8, 0, 0]} />
       </BarChart>
     </ChartContainer>

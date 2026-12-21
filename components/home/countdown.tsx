@@ -3,7 +3,7 @@
 import { useSyncExternalStore } from "react";
 
 type CountdownProps = {
-  /** Date cible au format ISO avec fuseau, ex. 2026-12-21T00:00:00+01:00 */
+  /** Date cible au format ISO avec fuseau, ex. 2026-12-22T00:00:00+01:00 */
   target: string;
   label?: string;
   compact?: boolean;

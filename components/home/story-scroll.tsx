@@ -242,7 +242,7 @@ export function StoryScroll() {
       }
 
       // --- CHAPITRE 03 : QUATRE JOURS, UNE HISTOIRE ---
-      // Un seul panneau au centre à la fois (titre, puis 21, 23, 24, 25).
+      // Un seul panneau au centre à la fois (titre, puis 22, 23, 24, 25).
       // Au scroll, rythme posé et fluide : le panneau actif glisse visiblement vers la gauche
       // en s'effaçant pendant que le suivant arrive visiblement depuis la droite. Aucun flou.
       if (datesSection) {

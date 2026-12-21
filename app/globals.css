@@ -1003,6 +1003,22 @@ body.past-hero::before {
   --dash-text: #f2f7fb;
   --dash-muted: #c5d4e2;
   --dash-accent: #b9d9ea;
+  --background: #364f68;
+  --foreground: #f2f7fb;
+  --card: #4d6d8c;
+  --card-foreground: #f2f7fb;
+  --popover: #364f68;
+  --popover-foreground: #f2f7fb;
+  --muted: #456684;
+  --muted-foreground: #d7e4ef;
+  --border: #6a87a3;
+  --input: #6a87a3;
+  --ring: #b9d9ea;
+  --chart-1: #b9d9ea;
+  --chart-2: #f0c36a;
+  --chart-3: #9be0b8;
+  --chart-4: #d0e7f3;
+  --chart-5: #f2f7fb;
   background:
     radial-gradient(ellipse 90% 55% at 50% -8%, #4d6d8c 0%, transparent 64%),
     linear-gradient(180deg, #364f68 0%, #3f5d7a 52%, #456684 100%);
@@ -1123,7 +1139,9 @@ body.past-hero::before {
   color: var(--dash-text);
 }
 
-.dashboard-app [data-slot="chart"] .recharts-cartesian-axis-tick text,
+.dashboard-app [data-slot="chart"] .recharts-cartesian-axis-tick-value,
+.dashboard-app [data-slot="chart"] .recharts-cartesian-axis-tick-label text,
+.dashboard-app [data-slot="chart"] .recharts-text.recharts-cartesian-axis-tick-value,
 .dashboard-app [data-slot="chart"] .recharts-legend-item-text {
   fill: var(--dash-muted);
   color: var(--dash-muted);
@@ -1131,6 +1149,13 @@ body.past-hero::before {
 
 .dashboard-app [data-slot="chart"] .recharts-cartesian-grid line {
   stroke: color-mix(in srgb, var(--dash-border) 55%, transparent);
+}
+
+.dashboard-app [data-slot="card"] {
+  background: var(--dash-card);
+  color: var(--dash-text);
+  box-shadow: 0 1px 2px rgba(16, 32, 48, 0.18);
+  --tw-ring-color: var(--dash-border);
 }
 
 .dashboard-app input::placeholder,
