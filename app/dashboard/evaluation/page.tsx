@@ -10,7 +10,7 @@ export default async function EvaluationPage() {
     <Suspense
       fallback={
         <SiteLoader
-          compact
+          fill
           tone="dashboard"
           label="Ouverture de l’atelier…"
         />

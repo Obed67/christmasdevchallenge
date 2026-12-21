@@ -127,10 +127,10 @@ export function OverviewView({
     ];
 
     return (
-      <div className="space-y-8">
+      <div className="min-w-0 space-y-6 sm:space-y-8">
         <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-          <div className="space-y-2">
-            <h1 className="text-3xl font-semibold tracking-tight text-white sm:text-4xl">
+          <div className="min-w-0 space-y-2">
+            <h1 className="text-2xl font-semibold tracking-tight text-white sm:text-4xl">
               Tableau de bord{" "}
               <span className="serif-italic font-normal text-sky-200">
                 administrateur
@@ -143,14 +143,14 @@ export function OverviewView({
           </div>
           <Link
             href="/dashboard/jury"
-            className="inline-flex w-fit items-center gap-2 rounded-full bg-white px-5 py-2.5 text-sm font-medium text-[#050a1a] transition-transform hover:-translate-y-0.5"
+            className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-white px-5 py-2.5 text-sm font-medium text-[#050a1a] transition-transform hover:-translate-y-0.5 sm:w-fit"
           >
             <UserPlus className="size-4" aria-hidden="true" />
             <span>Ajouter un jury</span>
           </Link>
         </header>
 
-        <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <section className="grid grid-cols-1 gap-3 min-[420px]:grid-cols-2 xl:grid-cols-4">
           <MetricCard
             icon={Users}
             label="Participants inscrits"
@@ -241,10 +241,10 @@ export function OverviewView({
     });
 
     return (
-      <div className="space-y-8">
+      <div className="min-w-0 space-y-6 sm:space-y-8">
         <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-          <div className="space-y-2">
-            <h1 className="text-3xl font-semibold tracking-tight text-white sm:text-4xl">
+          <div className="min-w-0 space-y-2">
+            <h1 className="text-2xl font-semibold tracking-tight text-white sm:text-4xl">
               Espace{" "}
               <span className="serif-italic font-normal text-sky-200">jury</span>
             </h1>
@@ -255,14 +255,14 @@ export function OverviewView({
           </div>
           <Link
             href="/dashboard/evaluation"
-            className="inline-flex w-fit items-center gap-2 rounded-full bg-white px-5 py-2.5 text-sm font-medium text-[#050a1a] transition-transform hover:-translate-y-0.5"
+            className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-white px-5 py-2.5 text-sm font-medium text-[#050a1a] transition-transform hover:-translate-y-0.5 sm:w-fit"
           >
             <ClipboardCheck className="size-4" aria-hidden="true" />
             <span>Évaluer les sapins</span>
           </Link>
         </header>
 
-        <section className="grid gap-4 sm:grid-cols-3">
+        <section className="grid grid-cols-1 gap-3 min-[420px]:grid-cols-2 sm:grid-cols-3">
           <MetricCard
             icon={FolderGit2}
             label="Sapins à évaluer"
@@ -341,10 +341,10 @@ export function OverviewView({
   ];
 
   return (
-    <div className="space-y-8">
+    <div className="min-w-0 space-y-6 sm:space-y-8">
       <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-        <div className="space-y-2">
-          <h1 className="text-3xl font-semibold tracking-tight text-white sm:text-4xl">
+        <div className="min-w-0 space-y-2">
+          <h1 className="text-2xl font-semibold tracking-tight text-white sm:text-4xl">
             Bienvenue,{" "}
             <span className="serif-italic font-normal text-sky-200">
               {user.fullName.split(" ")[0]}
@@ -358,14 +358,14 @@ export function OverviewView({
         </div>
         <Link
           href="/dashboard/ma-soumission"
-          className="inline-flex w-fit items-center gap-2 rounded-full bg-white px-5 py-2.5 text-sm font-medium text-[#050a1a] transition-transform hover:-translate-y-0.5"
+          className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-white px-5 py-2.5 text-sm font-medium text-[#050a1a] transition-transform hover:-translate-y-0.5 sm:w-fit"
         >
           <Send className="size-4" aria-hidden="true" />
           <span>{mySubmission ? "Modifier ma soumission" : "Déposer mon sapin"}</span>
         </Link>
       </header>
 
-      <section className="grid gap-4 sm:grid-cols-3">
+      <section className="grid grid-cols-1 gap-3 min-[420px]:grid-cols-2 sm:grid-cols-3">
         <MetricCard
           icon={CheckCircle2}
           label="Statut actuel"
@@ -432,15 +432,15 @@ function MetricCard({
   hint: string;
 }) {
   return (
-    <div className="criteria-glass rounded-[1.5rem] p-5">
+    <div className="criteria-glass min-w-0 rounded-[1.5rem] p-4 sm:p-5">
       <div className="flex items-center justify-between gap-2">
         <p className="text-xs font-medium text-sky-100/70">{label}</p>
         <Icon className="size-4 text-sky-200/80" aria-hidden="true" />
       </div>
-      <p className="mt-3 font-mono text-2xl font-semibold tracking-tight text-white sm:text-3xl">
+      <p className="mt-3 break-words font-mono text-2xl font-semibold tracking-tight text-white sm:text-3xl">
         {value}
       </p>
-      <p className="mt-1.5 text-xs text-sky-100/60">{hint}</p>
+      <p className="mt-1.5 text-xs leading-relaxed text-sky-100/60">{hint}</p>
     </div>
   );
 }
@@ -457,14 +457,14 @@ function ChartCard({
   children: ReactNode;
 }) {
   return (
-    <Card className={`rounded-[1.75rem] py-6 sm:py-7 ${className ?? ""}`}>
-      <CardHeader className="px-6 sm:px-7">
-        <CardTitle className="font-sans text-lg font-semibold text-white">{title}</CardTitle>
+    <Card className={`min-w-0 rounded-[1.5rem] py-4 sm:rounded-[1.75rem] sm:py-7 ${className ?? ""}`}>
+      <CardHeader className="px-4 sm:px-7">
+        <CardTitle className="font-sans text-base font-semibold text-white sm:text-lg">{title}</CardTitle>
         <CardDescription className="text-sm leading-relaxed text-sky-100/70">
           {description}
         </CardDescription>
       </CardHeader>
-      <CardContent className="px-6 sm:px-7">{children}</CardContent>
+      <CardContent className="min-w-0 px-4 sm:px-7">{children}</CardContent>
     </Card>
   );
 }
@@ -477,7 +477,7 @@ function StatusPieChart({
   const hasData = data.some((item) => item.value > 0);
 
   return (
-    <ChartContainer config={statusChartConfig} className="mx-auto aspect-square h-[260px] w-full max-w-[320px]">
+    <ChartContainer config={statusChartConfig} className="mx-auto aspect-square h-[220px] w-full max-w-[320px] sm:h-[260px]">
       <PieChart>
         <ChartTooltip
           content={
@@ -514,7 +514,7 @@ function EvalPieChart({
   const hasData = data.some((item) => item.value > 0);
 
   return (
-    <ChartContainer config={evalChartConfig} className="mx-auto aspect-square h-[260px] w-full max-w-[360px]">
+    <ChartContainer config={evalChartConfig} className="mx-auto aspect-square h-[220px] w-full max-w-[360px] sm:h-[260px]">
       <PieChart>
         <ChartTooltip
           content={
@@ -555,7 +555,7 @@ function CountBarChart({
   } satisfies ChartConfig;
 
   return (
-    <ChartContainer config={config} className="aspect-auto h-[260px] w-full">
+    <ChartContainer config={config} className="aspect-auto h-[220px] w-full min-w-0 sm:h-[260px]">
       <BarChart data={data} margin={{ left: 8, right: 8 }}>
         <CartesianGrid vertical={false} stroke="var(--border)" />
         <XAxis
@@ -563,7 +563,7 @@ function CountBarChart({
           tickLine={false}
           axisLine={false}
           tickMargin={8}
-          tick={{ fill: "var(--muted-foreground)", fontSize: 12 }}
+          tick={{ fill: "var(--muted-foreground)", fontSize: 11 }}
         />
         <YAxis
           allowDecimals={false}

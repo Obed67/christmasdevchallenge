@@ -67,19 +67,19 @@ export function TablePagination({
   const pages = pageNumbers(page, pageCount);
 
   return (
-    <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+    <div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
       <p className="text-xs text-sky-100/70">
         {from}–{to} sur {total}
       </p>
-      <div className="flex flex-wrap items-center gap-1.5">
+      <div className="flex max-w-full flex-wrap items-center gap-1.5">
         <button
           type="button"
           onClick={() => onPageChange(page - 1)}
           disabled={page <= 1}
-          className="inline-flex h-9 items-center gap-1 rounded-xl border border-white/12 bg-white/[0.05] px-3 text-xs font-medium text-sky-100/80 transition-colors hover:bg-white/10 hover:text-white disabled:cursor-not-allowed disabled:opacity-40"
+          className="inline-flex h-9 items-center gap-1 rounded-xl border border-white/12 bg-white/[0.05] px-2.5 text-xs font-medium text-sky-100/80 transition-colors hover:bg-white/10 hover:text-white disabled:cursor-not-allowed disabled:opacity-40 sm:px-3"
         >
           <ChevronLeft className="size-3.5" aria-hidden="true" />
-          Précédent
+          <span className="hidden min-[380px]:inline">Précédent</span>
         </button>
         {pages.map((pageNumber, index) => {
           const previous = pages[index - 1];
@@ -111,9 +111,9 @@ export function TablePagination({
           type="button"
           onClick={() => onPageChange(page + 1)}
           disabled={page >= pageCount}
-          className="inline-flex h-9 items-center gap-1 rounded-xl border border-white/12 bg-white/[0.05] px-3 text-xs font-medium text-sky-100/80 transition-colors hover:bg-white/10 hover:text-white disabled:cursor-not-allowed disabled:opacity-40"
+          className="inline-flex h-9 items-center gap-1 rounded-xl border border-white/12 bg-white/[0.05] px-2.5 text-xs font-medium text-sky-100/80 transition-colors hover:bg-white/10 hover:text-white disabled:cursor-not-allowed disabled:opacity-40 sm:px-3"
         >
-          Suivant
+          <span className="hidden min-[380px]:inline">Suivant</span>
           <ChevronRight className="size-3.5" aria-hidden="true" />
         </button>
       </div>

@@ -85,7 +85,7 @@ export function DashboardShell({
   }
 
   return (
-    <div className="dashboard-app relative h-svh w-full overflow-hidden">
+    <div className="dashboard-app relative h-svh w-full min-w-0 overflow-hidden">
       <AppDashboardShell
         className="relative z-10 h-full"
         theme="dark"

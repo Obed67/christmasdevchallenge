@@ -354,7 +354,9 @@ export function AppDashboardShell({
   const { style } = useAppBlockTheme(theme);
   const rootRef = useRef<HTMLDivElement>(null);
   const width = useElementWidth(rootRef);
+  const pendingMeasure = width === 0;
   const narrow = width > 0 && width < DRAWER_BELOW;
+  const drawerMode = narrow || pendingMeasure;
 
   const [collapsed, setCollapsed] = useState(defaultCollapsed);
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -421,20 +423,26 @@ export function AppDashboardShell({
           className={cn(
             "relative z-20 flex h-full shrink-0 flex-col border-r border-[color:var(--bjork-border)] bg-[var(--bjork-panel)] transition-[width] duration-[260ms] ease-[cubic-bezier(0.32,0.72,0,1)] motion-reduce:transition-none",
             collapsed ? "w-[64px]" : "w-[244px]",
+            pendingMeasure && "max-[767px]:hidden",
           )}
         >
           {sidebar("rail")}
         </aside>
       )}
 
-      <div className="flex min-w-0 flex-1 flex-col" inert={narrow && drawerOpen}>
-        <header className="flex h-14 shrink-0 items-center gap-2 border-b border-[color:var(--bjork-border)] px-3 @3xl:px-5">
-          {narrow && (
-            <IconButton label="Open navigation" onClick={() => setDrawerOpen(true)} aria-expanded={drawerOpen}>
+      <div className="flex min-w-0 flex-1 flex-col" inert={drawerMode && drawerOpen}>
+        <header className="flex h-14 min-w-0 shrink-0 items-center gap-2 border-b border-[color:var(--bjork-border)] px-3 @3xl:px-5">
+          {drawerMode && (
+            <IconButton
+              label="Open navigation"
+              onClick={() => setDrawerOpen(true)}
+              aria-expanded={drawerOpen}
+              className={pendingMeasure ? "min-[768px]:hidden" : undefined}
+            >
               <Menu />
             </IconButton>
           )}
-          <nav aria-label="Breadcrumb" className="min-w-0">
+          <nav aria-label="Breadcrumb" className="min-w-0 flex-1">
             <ol className="flex min-w-0 items-center gap-1.5 text-[13px]">
               <li className="hidden truncate text-[color:var(--bjork-text-muted)] @md:block">{workspace.name}</li>
               <li aria-hidden="true" className="hidden text-[color:var(--bjork-text-faint)] @md:block">
@@ -491,9 +499,11 @@ export function AppDashboardShell({
           </div>
         </header>
 
-        <main className="@container/main min-h-0 flex-1 overflow-y-auto overscroll-contain">
+        <main className="@container/main relative flex min-h-0 min-w-0 flex-1 flex-col overflow-x-hidden overflow-y-auto overscroll-contain">
           {children ? (
-            <div className="w-full px-3 pb-10 pt-5 @3xl:px-6 @3xl:pt-6">{children}</div>
+            <div className="flex min-h-full w-full min-w-0 flex-1 flex-col px-3 pb-8 pt-4 @3xl:px-6 @3xl:pt-6">
+              {children}
+            </div>
           ) : (
             <div className="flex w-full flex-col gap-4 px-3 pb-10 pt-5 @3xl:gap-5 @3xl:px-6 @3xl:pt-6">
               <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
@@ -538,7 +548,7 @@ export function AppDashboardShell({
         </main>
       </div>
 
-      {narrow && (
+      {drawerMode && (
         <BlockDrawer open={drawerOpen} onClose={() => setDrawerOpen(false)} label="Navigation">
           {sidebar("drawer")}
         </BlockDrawer>

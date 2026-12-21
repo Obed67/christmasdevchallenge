@@ -186,10 +186,10 @@ function MySubmissionForm({
   }
 
   return (
-    <div className="space-y-7">
+    <div className="min-w-0 space-y-6 sm:space-y-7">
       <header className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
-        <div className="space-y-2">
-          <h1 className="text-3xl font-semibold tracking-tight text-white sm:text-4xl">
+        <div className="min-w-0 space-y-2">
+          <h1 className="text-2xl font-semibold tracking-tight text-white sm:text-4xl">
             Ma{" "}
             <span className="serif-italic font-normal text-sky-200">soumission</span>
           </h1>
@@ -199,10 +199,10 @@ function MySubmissionForm({
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
-          <span className="inline-flex items-center rounded-full border border-white/15 bg-white/[0.06] px-3 py-1.5 text-xs font-medium text-white">
+          <span className="inline-flex max-w-full items-center rounded-full border border-white/15 bg-white/[0.06] px-3 py-1.5 text-xs font-medium text-white">
             Statut · <span className={cn("ml-1", status.className)}>{status.label}</span>
           </span>
-          <span className="inline-flex items-center rounded-full border border-white/15 bg-white/[0.06] px-3 py-1.5 text-xs font-medium text-sky-100/80">
+          <span className="inline-flex max-w-full items-center break-words rounded-full border border-white/15 bg-white/[0.06] px-3 py-1.5 text-xs font-medium text-sky-100/80">
             Date limite · {deadlineLabel}
           </span>
         </div>
@@ -211,7 +211,7 @@ function MySubmissionForm({
       <form
         onSubmit={handleSubmit}
         noValidate
-        className="criteria-glass h-fit space-y-6 rounded-[1.75rem] p-6 sm:p-8"
+        className="criteria-glass h-fit min-w-0 space-y-6 rounded-[1.5rem] p-4 sm:rounded-[1.75rem] sm:p-8"
       >
         <div className="space-y-1">
           <h2 className="text-lg font-semibold text-white">Dossier du projet</h2>
@@ -248,7 +248,7 @@ function MySubmissionForm({
             <Label htmlFor="sub-live" className="text-sky-100/90">
               URL du sapin en ligne
             </Label>
-            <div className="flex gap-2">
+            <div className="flex min-w-0 gap-2">
               <Input
                 id="sub-live"
                 type="url"
@@ -261,7 +261,7 @@ function MySubmissionForm({
                 }}
                 placeholder="https://mon-sapin.vercel.app"
                 aria-invalid={errors.liveUrl ? true : undefined}
-                className={cn(FIELD_CLASS, "font-mono")}
+                className={cn(FIELD_CLASS, "min-w-0 font-mono")}
               />
               <Button
                 type="button"
@@ -285,7 +285,7 @@ function MySubmissionForm({
             <Label htmlFor="sub-github" className="text-sky-100/90">
               Dépôt GitHub public
             </Label>
-            <div className="flex gap-2">
+            <div className="flex min-w-0 gap-2">
               <Input
                 id="sub-github"
                 type="url"
@@ -298,7 +298,7 @@ function MySubmissionForm({
                 }}
                 placeholder="https://github.com/ton-pseudo/ton-sapin"
                 aria-invalid={errors.githubUrl ? true : undefined}
-                className={cn(FIELD_CLASS, "font-mono")}
+                className={cn(FIELD_CLASS, "min-w-0 font-mono")}
               />
               <Button
                 type="button"
@@ -388,7 +388,7 @@ function MySubmissionForm({
           <Button
             type="submit"
             disabled={saving || deadlinePassed}
-            className="h-11 rounded-full bg-white px-6 text-sm font-medium text-[#050a1a] hover:bg-white/90"
+            className="h-11 w-full rounded-full bg-white px-6 text-sm font-medium text-[#050a1a] hover:bg-white/90 sm:w-auto"
           >
             {saving
               ? "Enregistrement…"
