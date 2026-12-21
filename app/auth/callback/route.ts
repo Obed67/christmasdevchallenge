@@ -4,7 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 export async function GET(request: Request) {
   const { searchParams, origin } = new URL(request.url);
   const code = searchParams.get("code");
-  let next = searchParams.get("next") ?? "/";
+  let next = searchParams.get("next") ?? "/dashboard";
 
   if (!next.startsWith("/")) {
     next = "/";
@@ -23,7 +23,13 @@ export async function GET(request: Request) {
 
       return NextResponse.redirect(redirectUrl);
     }
+
+    const errorUrl = new URL("/auth/auth-code-error", origin);
+    errorUrl.searchParams.set("message", error.message);
+    return NextResponse.redirect(errorUrl);
   }
 
-  return NextResponse.redirect(`${origin}/auth/auth-code-error`);
+  const missingCodeUrl = new URL("/auth/auth-code-error", origin);
+  missingCodeUrl.searchParams.set("message", "Missing authorization code");
+  return NextResponse.redirect(missingCodeUrl);
 }

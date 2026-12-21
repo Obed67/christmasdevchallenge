@@ -594,15 +594,14 @@ export function HomePage() {
                     </p>
 
                     <div className="mt-7 flex flex-wrap items-center gap-4 sm:mt-8">
-                      {/* Le lien du groupe sera branché ici plus tard (href / onClick). Aucun lien actif pour l'instant. */}
-                      <button
-                        type="button"
-                        aria-disabled="true"
-                        className="group-button glass-shine glass-strong inline-flex min-h-13 cursor-default items-center justify-center gap-3 rounded-pill border-sky-200/40 px-6 py-3 text-base font-semibold whitespace-nowrap text-white max-[359px]:w-full sm:min-h-14 sm:px-7 sm:text-lg"
+                      <a
+                        href="https://chat.whatsapp.com/JlUWg6r2KyIHga8yFuhs9e?s=cl&p=a&iam=2"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="group-button glass-shine glass-strong inline-flex min-h-13 items-center justify-center rounded-pill border-sky-200/40 px-6 py-3 text-base font-semibold whitespace-nowrap text-white max-[359px]:w-full sm:min-h-14 sm:px-7 sm:text-lg"
                       >
                         Rejoindre le groupe
-                        <ArrowUpRight className="size-5" aria-hidden />
-                      </button>
+                      </a>
                     </div>
                   </div>
                 </div>

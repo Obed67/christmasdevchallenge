@@ -1,10 +1,13 @@
+import { Suspense } from "react";
 import Link from "next/link";
 import { AuthCodeErrorToast } from "@/components/auth/auth-code-error-toast";
 
 export default function AuthCodeErrorPage() {
   return (
     <div className="landing-winter relative isolate flex min-h-[100svh] flex-col items-center justify-center px-5 text-center text-white">
-      <AuthCodeErrorToast />
+      <Suspense fallback={null}>
+        <AuthCodeErrorToast />
+      </Suspense>
       <h1 className="font-sans text-3xl font-black tracking-[-0.04em]">Connexion impossible</h1>
       <Link
         href="/auth"

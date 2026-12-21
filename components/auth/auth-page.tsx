@@ -4,13 +4,14 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import gsap from "gsap";
-import { ArrowLeft, ArrowUpRight, Eye, EyeOff } from "lucide-react";
+import { ArrowLeft, Eye, EyeOff } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Snow } from "@/components/home/snow";
 import { toastError, toastSuccess } from "@/components/ui/toast";
 import { createClient } from "@/lib/supabase/client";
+import { getErrorMessage } from "@/lib/errors";
 import { cn } from "@/lib/utils";
 
 export type AuthMode = "signup" | "login";
@@ -43,6 +44,39 @@ const FIELD_CLASS =
 const LABEL_CLASS = "text-sm font-medium text-sky-100/90";
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+function isAlreadyRegisteredError(error: { code?: string; message?: string }) {
+  const code = error.code?.toLowerCase() ?? "";
+  const message = error.message?.toLowerCase() ?? "";
+  return (
+    code === "user_already_exists" ||
+    code === "email_exists" ||
+    message.includes("already registered") ||
+    message.includes("already been registered")
+  );
+}
+
+function isExistingSignup(
+  user: { identities?: unknown[] | null; created_at?: string } | null,
+  session: unknown,
+) {
+  if (session || !user) return false;
+
+  // Compte déjà confirmé : Supabase renvoie un faux utilisateur avec identities = [].
+  if (Array.isArray(user.identities) && user.identities.length === 0) {
+    return true;
+  }
+
+  // Compte déjà créé mais pas encore confirmé : created_at n'est plus "maintenant".
+  if (user.created_at) {
+    const ageMs = Date.now() - new Date(user.created_at).getTime();
+    if (Number.isFinite(ageMs) && ageMs > 60_000) {
+      return true;
+    }
+  }
+
+  return false;
+}
 
 function GoogleIcon({ className }: { className?: string }) {
   return (
@@ -87,37 +121,6 @@ function validate(mode: AuthMode, values: FormValues): FormErrors {
   }
 
   return errors;
-}
-
-function authErrorMessage(message: string) {
-  const normalized = message.toLowerCase();
-  if (normalized.includes("invalid login credentials")) {
-    return "Email ou mot de passe incorrect.";
-  }
-  if (normalized.includes("email not confirmed")) {
-    return "Confirme ton adresse email avant de te connecter.";
-  }
-  if (normalized.includes("user already registered")) {
-    return "Un compte existe déjà avec cet email. Connecte-toi.";
-  }
-  if (
-    normalized.includes("rate limit") ||
-    normalized.includes("too many") ||
-    normalized.includes("for security purposes") ||
-    normalized.includes("over_email_send_rate_limit")
-  ) {
-    return "Trop de tentatives. Réessaie dans un instant.";
-  }
-  if (normalized.includes("password")) {
-    return "Le mot de passe ne respecte pas les règles de sécurité.";
-  }
-  if (
-    normalized.includes(".env.local") ||
-    (normalized.includes("supabase") && (normalized.includes("manquantes") || normalized.includes("missing")))
-  ) {
-    return "L'authentification n'est pas encore configurée. Ajoute les clés Supabase dans .env.local.";
-  }
-  return "Une erreur est survenue. Réessaie dans un instant.";
 }
 
 function getCallbackUrl(next = "/") {
@@ -229,17 +232,25 @@ export function AuthPage() {
         });
 
         if (error) {
-          toastError(authErrorMessage(error.message));
+          toastError(getErrorMessage(error));
+          if (isAlreadyRegisteredError(error)) {
+            switchMode("login");
+            router.push("/auth?mode=connexion");
+          }
           return;
         }
 
-        if (data.user && data.user.identities?.length === 0) {
-          toastError("Un compte existe déjà avec cet email. Connecte-toi.");
+        if (isExistingSignup(data.user, data.session)) {
+          toastError("User already registered");
+          switchMode("login");
+          router.push("/auth?mode=connexion");
           return;
         }
 
         if (!data.session) {
           toastSuccess("Compte créé. Vérifie ta boîte mail pour confirmer ton adresse, puis connecte-toi.");
+          switchMode("login");
+          router.push("/auth?mode=connexion");
           return;
         }
 
@@ -247,18 +258,17 @@ export function AuthPage() {
       } else {
         const { error } = await supabase.auth.signInWithPassword({ email, password });
         if (error) {
-          toastError(authErrorMessage(error.message));
+          toastError(getErrorMessage(error));
           return;
         }
 
         toastSuccess("Connexion réussie.");
       }
 
-      router.push("/");
+      router.push("/dashboard");
       router.refresh();
     } catch (error) {
-      const message = error instanceof Error ? error.message : "";
-      toastError(authErrorMessage(message));
+      toastError(getErrorMessage(error));
     } finally {
       setPending(false);
     }
@@ -271,16 +281,15 @@ export function AuthPage() {
       const { error } = await supabase.auth.signInWithOAuth({
         provider: "google",
         options: {
-          redirectTo: getCallbackUrl("/"),
+          redirectTo: getCallbackUrl("/dashboard"),
         },
       });
       if (error) {
-        toastError(authErrorMessage(error.message));
+        toastError(getErrorMessage(error));
         setPending(false);
       }
     } catch (error) {
-      const message = error instanceof Error ? error.message : "";
-      toastError(authErrorMessage(message));
+      toastError(getErrorMessage(error));
       setPending(false);
     }
   }
@@ -300,13 +309,12 @@ export function AuthPage() {
         redirectTo: getCallbackUrl("/auth/reset-password"),
       });
       if (error) {
-        toastError(authErrorMessage(error.message));
+        toastError(getErrorMessage(error));
         return;
       }
       toastSuccess("Si un compte existe pour cet email, un lien de réinitialisation vient d'être envoyé.");
     } catch (error) {
-      const message = error instanceof Error ? error.message : "";
-      toastError(authErrorMessage(message));
+      toastError(getErrorMessage(error));
     } finally {
       setPending(false);
     }
@@ -528,7 +536,6 @@ export function AuthPage() {
                       className="mt-1 min-h-12 w-full rounded-pill bg-white px-6 text-[0.9375rem] font-semibold text-blue-950 shadow-[0_14px_40px_-16px_rgb(224_242_254/0.9)] transition-colors hover:bg-sky-100"
                     >
                       {pending ? "Patiente…" : isSignup ? "Créer mon compte" : "Se connecter"}
-                      <ArrowUpRight className="size-4" aria-hidden />
                     </Button>
                   </form>
                 </div>

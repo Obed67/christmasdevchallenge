@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { toastError, toastSuccess } from "@/components/ui/toast";
 import { createClient } from "@/lib/supabase/client";
+import { getErrorMessage } from "@/lib/errors";
 
 export function ResetPasswordForm() {
   const router = useRouter();
@@ -26,14 +27,14 @@ export function ResetPasswordForm() {
       const supabase = createClient();
       const { error: updateError } = await supabase.auth.updateUser({ password });
       if (updateError) {
-        toastError("Impossible de mettre à jour le mot de passe. Rouvre le lien reçu par email.");
+        toastError(getErrorMessage(updateError));
         return;
       }
       toastSuccess("Mot de passe mis à jour.");
       router.push("/");
       router.refresh();
-    } catch {
-      toastError("L'authentification n'est pas encore configurée. Ajoute les clés Supabase dans .env.local.");
+    } catch (error) {
+      toastError(getErrorMessage(error));
     } finally {
       setPending(false);
     }
