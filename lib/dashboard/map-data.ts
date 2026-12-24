@@ -1,3 +1,4 @@
+import { DEFAULT_SUBMISSION_DEADLINE } from "@/lib/challenge/constants";
 import type {
   CriterionRecord,
   DashboardInitialData,
@@ -70,7 +71,7 @@ export const EMPTY_DASHBOARD_DATA: DashboardInitialData = {
   criteria: [],
   evaluations: [],
   resultsPublished: false,
-  submissionDeadline: "2026-12-23T22:59:59.000Z",
+  submissionDeadline: DEFAULT_SUBMISSION_DEADLINE,
   schemaReady: false,
 };
 
@@ -106,7 +107,7 @@ export function mapDashboardData(input: {
     name: criterion.name,
     description: criterion.description ?? "",
     maxScore: criterion.max_score ?? 20,
-    isDefault: Boolean(criterion.is_default),
+    isDefault: false,
   }));
 
   const submittedBySubmission = new Map<string, number>();

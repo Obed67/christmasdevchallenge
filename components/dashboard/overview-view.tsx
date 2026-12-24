@@ -250,7 +250,7 @@ export function OverviewView({
             </h1>
             <p className="max-w-2xl text-sm leading-relaxed text-sky-100/75 sm:text-base">
               Découvre les sapins soumis, évalue chaque rendu selon les critères
-              officiels et prépare la délibération du jeudi 24 décembre.
+              officiels et prépare la délibération après la clôture du 24 décembre.
             </p>
           </div>
           <Link
@@ -279,7 +279,7 @@ export function OverviewView({
             icon={Clock}
             label="Restants"
             value={String(remaining.length)}
-            hint="Délibération le jeudi 24 déc."
+            hint="Après la clôture du 24 déc."
           />
         </section>
 

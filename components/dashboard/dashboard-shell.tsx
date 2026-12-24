@@ -125,7 +125,11 @@ export function DashboardShell({
         onSignOut={handleSignOut}
         signOutDisabled={signingOut}
       >
-        {schemaReady ? children : <SchemaSetup />}
+        {schemaReady ? (
+          children
+        ) : (
+          <SchemaSetup />
+        )}
       </AppDashboardShell>
     </div>
   );

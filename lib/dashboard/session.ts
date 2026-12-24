@@ -4,6 +4,7 @@ import { io } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { hasSupabaseEnv } from "@/lib/supabase/env";
 import { isValidRole } from "@/lib/dashboard/access";
+import { DEFAULT_SUBMISSION_DEADLINE } from "@/lib/challenge/constants";
 import { EMPTY_DASHBOARD_DATA, mapDashboardData } from "@/lib/dashboard/map-data";
 import type { DashboardInitialData, DashboardUser, UserRole } from "@/lib/dashboard/types";
 
@@ -183,7 +184,7 @@ export const getDashboardContext = cache(async function getDashboardContext(): P
         "submission_deadline" in settingsResolved.data &&
         typeof settingsResolved.data.submission_deadline === "string"
           ? settingsResolved.data.submission_deadline
-          : "2026-12-23T22:59:59.000Z",
+          : DEFAULT_SUBMISSION_DEADLINE,
     }),
   };
 });

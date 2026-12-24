@@ -6,6 +6,7 @@ type CountdownProps = {
   /** Date cible au format ISO avec fuseau, ex. 2026-12-22T00:00:00+01:00 */
   target: string;
   label?: string;
+  doneLabel?: string;
   compact?: boolean;
 };
 
@@ -24,7 +25,12 @@ function subscribe(callback: () => void) {
 const getSnapshot = () => Math.floor(Date.now() / 1000);
 const getServerSnapshot = () => null;
 
-export function Countdown({ target, label, compact = false }: CountdownProps) {
+export function Countdown({
+  target,
+  label,
+  doneLabel = "Le challenge est terminé",
+  compact = false,
+}: CountdownProps) {
   const now = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
   const targetSeconds = Math.floor(new Date(target).getTime() / 1000);
   const remaining = now === null ? null : Math.max(0, targetSeconds - now);
@@ -39,7 +45,7 @@ export function Countdown({ target, label, compact = false }: CountdownProps) {
   return (
     <div className="flex flex-col gap-2">
       {(remaining === 0 || label) && (
-        <p className="font-mono text-xs text-sky-100/70">{remaining === 0 ? "Le challenge a commencé" : label}</p>
+        <p className="font-mono text-xs text-sky-100/70">{remaining === 0 ? doneLabel : label}</p>
       )}
       <div className="flex items-baseline gap-1 sm:gap-3" role="timer" aria-live="off">
         {UNITS.map((unit) => (

@@ -26,7 +26,7 @@ const robotoMono = Roboto_Mono({
 
 const siteTitle = "Christmas Dev Challenge 2026";
 const siteDescription =
-  "Inscriptions le 21 décembre, défi du 22 au 23 décembre, résultats le 25 décembre. Un défi pour créer une plateforme qui présente un sapin de Noël.";
+  "Inscriptions le 21 décembre, défi du 22 au 24 décembre, résultats le 25 décembre. Un défi pour créer une plateforme qui présente un sapin de Noël.";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://christmasdevchallenge.vercel.app"),
