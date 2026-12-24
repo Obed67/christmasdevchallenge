@@ -53,10 +53,14 @@ create table if not exists public.criteria (
 
 insert into public.criteria (name, description, max_score, is_default)
 values
-  ('Présentation du sapin', 'Qualité visuelle, mise en scène, ambiance et soin du rendu final.', 20, true),
-  ('Créativité', 'Originalité du concept, interactions, animations ou approche 2D/3D.', 20, true),
-  ('Ergonomie', 'Fluidité, lisibilité, accessibilité et confort sur mobile et desktop.', 20, true)
+  ('Présentation du sapin', 'Qualité visuelle, mise en scène, ambiance et soin du rendu final.', 20, false),
+  ('Créativité', 'Originalité du concept, interactions, animations ou approche 2D/3D.', 20, false),
+  ('Ergonomie', 'Fluidité, lisibilité, accessibilité et confort sur mobile et desktop.', 20, false)
 on conflict (name) do nothing;
+
+update public.criteria
+set is_default = false
+where is_default = true;
 
 -- 5. Évaluations du jury
 create table if not exists public.evaluations (
@@ -82,13 +86,16 @@ alter table public.challenge_settings
   add column if not exists submission_deadline timestamptz;
 
 insert into public.challenge_settings (edition, results_published, submission_deadline)
-values ('2026', false, '2026-12-23 23:59:59+01')
+values ('2026', false, '2026-12-24 23:59:59+01')
 on conflict (edition) do nothing;
 
 update public.challenge_settings
-set submission_deadline = '2026-12-23 23:59:59+01'
+set submission_deadline = '2026-12-24 23:59:59+01'
 where edition = '2026'
-  and submission_deadline is null;
+  and (
+    submission_deadline is null
+    or submission_deadline = '2026-12-23 23:59:59+01'
+  );
 
 -- Helper RLS pour lire le rôle courant
 create or replace function public.current_user_role()
@@ -308,6 +315,23 @@ create policy "Lecture paramètres pour tous les connectés"
   on public.challenge_settings for select
   using (auth.uid() is not null);
 
+drop policy if exists "Lecture publique de la date limite" on public.challenge_settings;
+create policy "Lecture publique de la date limite"
+  on public.challenge_settings for select
+  using (true);
+
+create or replace function public.public_submission_deadline()
+returns timestamptz
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select submission_deadline
+  from public.challenge_settings
+  where edition = '2026'
+$$;
+
 drop policy if exists "Admin modifie les paramètres" on public.challenge_settings;
 create policy "Admin modifie les paramètres"
   on public.challenge_settings for all
@@ -315,7 +339,7 @@ create policy "Admin modifie les paramètres"
   with check (public.current_user_role() = 'admin');
 
 -- Droits Data API : sans GRANT, même service_role reçoit 42501.
-grant usage on schema public to authenticated, service_role;
+grant usage on schema public to anon, authenticated, service_role;
 
 grant select, insert, update, delete on table public.profiles to authenticated, service_role;
 grant select, insert, update, delete on table public.jury_invitations to authenticated, service_role;
@@ -323,8 +347,10 @@ grant select, insert, update, delete on table public.submissions to authenticate
 grant select, insert, update, delete on table public.criteria to authenticated, service_role;
 grant select, insert, update, delete on table public.evaluations to authenticated, service_role;
 grant select, insert, update, delete on table public.challenge_settings to authenticated, service_role;
+grant select on table public.challenge_settings to anon;
 
 grant execute on function public.current_user_role() to authenticated, service_role;
+grant execute on function public.public_submission_deadline() to anon, authenticated, service_role;
 grant execute on function public.admin_last_sign_ins() to authenticated;
 
 -- Après exécution, promeus ton compte administrateur :

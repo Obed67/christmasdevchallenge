@@ -1,23 +1,29 @@
 "use client";
 
+import type { ReactNode } from "react";
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { Countdown } from "@/components/home/countdown";
 import { GlassTree } from "@/components/home/glass-tree";
 import { Snow } from "@/components/home/snow";
 import { FaqAccordion, type FaqItem } from "@/components/home/faq-accordion";
 import { StoryScroll } from "@/components/home/story-scroll";
+import { HomeHeaderCta, HomeHeroCta } from "@/components/home/home-auth-cta";
 import { cn } from "@/lib/utils";
-
-const CHALLENGE_START = "2026-12-22T00:00:00+01:00";
+import {
+  DEFAULT_SUBMISSION_DEADLINE,
+  formatChallengeEndLabel,
+} from "@/lib/challenge/constants";
+import { DEFAULT_PUBLIC_CRITERIA } from "@/lib/challenge/criteria-data";
+import type { CriterionRecord } from "@/lib/dashboard/types";
 
 const ticker = [
   "Un sapin de Noël",
   "Technologie libre",
   "Chacun de son côté",
   "Inscriptions le 21",
-  "Défi du 22 au 23 décembre",
+  "Défi du 22 au 24 décembre",
   "Code public sur GitHub",
   "Seul le rendu compte",
 ];
@@ -60,8 +66,8 @@ const dates = [
     step: "02",
     day: "23",
     weekday: "Mercredi",
-    title: "Dernier jour du challenge",
-    text: "Tu déposes le lien de ton sapin et le lien de ton dépôt GitHub public.",
+    title: "Le challenge continue",
+    text: "Tu poursuis ta plateforme pour présenter ton sapin de Noël.",
     highlight: false,
     cx: 132,
     cy: 16,
@@ -70,8 +76,8 @@ const dates = [
     step: "03",
     day: "24",
     weekday: "Jeudi",
-    title: "Le jury délibère",
-    text: "Le jury découvre les rendus et les évalue.",
+    title: "Dernier jour du challenge",
+    text: "Jusqu'à 23h59, tu déposes le lien de ton sapin et le lien de ton dépôt GitHub public.",
     highlight: false,
     cx: 248,
     cy: 46,
@@ -88,26 +94,6 @@ const dates = [
   },
 ];
 
-const criteria = [
-  {
-    num: "01",
-    name: "Présentation du sapin",
-    span: "lg:col-span-5",
-    emphasis: true,
-  },
-  {
-    num: "02",
-    name: "Créativité",
-    span: "lg:col-span-4",
-    emphasis: false,
-  },
-  {
-    num: "03",
-    name: "Ergonomie",
-    span: "lg:col-span-3",
-    emphasis: false,
-  },
-];
 
 const footerParticles = [
   { left: "8%", top: "24%", delay: "0s", size: "size-1.5" },
@@ -122,8 +108,11 @@ const nav = [
   ["#defi", "Le défi"],
   ["#dates", "Les dates"],
   ["#resultats", "Le jury"],
+  ["/resultats", "Résultats"],
   ["#faq", "FAQ"],
 ] as const;
+
+const showPublicResults = process.env.NODE_ENV === "development";
 
 function SnowGlobe({ idPrefix, className }: { idPrefix: string; className?: string }) {
   const arc = idPrefix + "-arc";
@@ -170,7 +159,7 @@ const faqItems: readonly FaqItem[] = [
       "Non, le Christmas Dev Challenge est un défi individuel : chacun conçoit et présente son propre sapin.",
   },
   {
-    question: "Que faut-il soumettre le mercredi 23 décembre ?",
+    question: "Que faut-il soumettre le jeudi 24 décembre ?",
     answer:
       "Tu déposes deux liens : l'URL de ta plateforme en ligne présentant ton sapin de Noël, et le lien vers ton dépôt GitHub public.",
   },
@@ -186,7 +175,19 @@ const faqItems: readonly FaqItem[] = [
   },
 ] as const;
 
-export function HomePage() {
+export function HomePage({
+  headerCta,
+  heroPrimaryCta,
+  challengeEnd = DEFAULT_SUBMISSION_DEADLINE,
+  criteria = DEFAULT_PUBLIC_CRITERIA,
+}: {
+  headerCta?: ReactNode;
+  heroPrimaryCta?: ReactNode;
+  challengeEnd?: string;
+  criteria?: CriterionRecord[];
+}) {
+  const challengeEndLabel = formatChallengeEndLabel(challengeEnd);
+  const criteriaTotal = criteria.reduce((sum, criterion) => sum + criterion.maxScore, 0);
   return (
     <div className="landing-winter relative isolate min-h-screen overflow-x-clip text-white">
       <StoryScroll />
@@ -212,27 +213,26 @@ export function HomePage() {
           </a>
 
           <nav aria-label="Navigation principale" className="hidden items-center gap-1 md:flex">
-            {nav.map(([href, label]) => (
-              <a
-                key={href}
-                href={href}
-                className="rounded-pill px-4 py-2 text-sm font-medium text-sky-100/80 transition-colors hover:bg-white/10 hover:text-white"
-              >
-                {label}
-              </a>
-            ))}
+            {nav.map(([href, label]) => {
+              if (href === "/resultats" && !showPublicResults) return null;
+              const className =
+                "rounded-pill px-4 py-2 text-sm font-medium text-sky-100/80 transition-colors hover:bg-white/10 hover:text-white";
+              if (href.startsWith("/")) {
+                return (
+                  <Link key={href} href={href} className={className}>
+                    {label}
+                  </Link>
+                );
+              }
+              return (
+                <a key={href} href={href} className={className}>
+                  {label}
+                </a>
+              );
+            })}
           </nav>
 
-          <Link
-            href="/auth"
-            className={cn(
-              buttonVariants(),
-              "h-9 shrink-0 rounded-pill bg-white px-3.5 text-xs font-semibold whitespace-nowrap text-blue-950 transition-colors hover:bg-sky-100 sm:h-10 sm:px-5 sm:text-sm",
-            )}
-          >
-            S&apos;inscrire
-            <ArrowUpRight className="hidden size-4 sm:block" aria-hidden />
-          </Link>
+          {headerCta ?? <HomeHeaderCta signedIn={false} />}
         </div>
       </header>
 
@@ -252,13 +252,7 @@ export function HomePage() {
                 Un défi tranquille et fun : créer une plateforme pour présenter un sapin de Noël, tout simplement.
               </p>
               <div className="rise mt-7 flex flex-wrap gap-3" style={{ animationDelay: "0.3s" }}>
-                <a
-                  href="#inscription"
-                  className={cn(buttonVariants(), "h-12 rounded-pill bg-white px-6 text-base font-semibold text-blue-950 hover:bg-sky-100")}
-                >
-                  S&apos;inscrire au défi
-                  <ArrowRight className="size-4" aria-hidden />
-                </a>
+                {heroPrimaryCta ?? <HomeHeroCta signedIn={false} />}
                 <a
                   href="#defi"
                   className={cn(
@@ -280,13 +274,23 @@ export function HomePage() {
                 className="glass-strong absolute -bottom-2 -left-6 z-10 hidden rounded-[1.5rem] px-5 py-4 md:block lg:-left-16"
                 aria-hidden={false}
               >
-                <Countdown target={CHALLENGE_START} compact label="Début du défi · 22 déc. 00h00" />
+                <Countdown
+                  target={challengeEnd}
+                  compact
+                  label={challengeEndLabel}
+                  doneLabel="Le challenge est terminé"
+                />
               </div>
             </div>
           </div>
 
           <div className="glass-strong relative z-10 mx-auto mt-8 w-full max-w-md rounded-[1.5rem] px-4 py-4 min-[400px]:px-5 md:hidden">
-            <Countdown target={CHALLENGE_START} compact label="Début du défi · 22 déc. 00h00" />
+            <Countdown
+              target={challengeEnd}
+              compact
+              label={challengeEndLabel}
+              doneLabel="Le challenge est terminé"
+            />
           </div>
         </section>
 
@@ -511,28 +515,24 @@ export function HomePage() {
 
 
                 {/* Critères en colonnes typographiques */}
-                <ul data-anim="criteria-grid" className="grid grid-cols-1 md:grid-cols-3 md:gap-x-6 lg:grid-cols-12 lg:gap-x-0">
-                  {criteria.map((c, i) => (
+                <ul data-anim="criteria-grid" className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 lg:gap-x-8">
+                  {criteria.map((criterion, index) => (
                     <li
-                      key={c.name}
+                      key={criterion.id}
                       data-anim="criterion-card"
-                      className={cn(
-                        "py-6 sm:py-8 md:py-8 lg:py-10",
-                        c.span,
-                        i > 0 && "lg:pl-8",
-                        i < criteria.length - 1 && "lg:pr-8",
-                      )}
+                      className="py-6 sm:py-8 md:py-8 lg:py-10"
                     >
                       <div className="flex h-full flex-col">
                         <span
                           aria-hidden
                           className="criterion-index font-sans text-6xl leading-none font-black tracking-[-0.07em] min-[400px]:text-7xl sm:text-8xl md:text-7xl lg:text-8xl"
                         >
-                          {c.num}
+                          {String(index + 1).padStart(2, "0")}
                         </span>
                         <h3 className="mt-4 font-sans text-2xl leading-tight font-extrabold tracking-[-0.03em] text-white sm:mt-8 sm:text-3xl md:mt-6 md:text-2xl lg:mt-8 lg:text-[2.25rem]">
-                          {c.name}
+                          {criterion.name}
                         </h3>
+                        <p className="mt-3 font-mono text-sm text-sky-100/75">/ {criterion.maxScore}</p>
                       </div>
                     </li>
                   ))}
@@ -542,12 +542,49 @@ export function HomePage() {
                   data-anim="criteria-note"
                   className="mt-2 inline-flex items-center gap-2.5 pt-2 font-mono text-xs text-sky-100/80 lg:mt-0"
                 >
-                  D&apos;autres critères pourront être ajoutés.
+                  Barème total : {criteriaTotal} points.
                 </p>
               </div>
               </div>
             </div>
           </section>
+
+          {showPublicResults ? (
+            <section id="annonce-resultats" className="relative scroll-mt-24 px-5 py-16 sm:px-8 sm:py-20 lg:px-12 lg:py-24">
+              <div className="mx-auto max-w-[84rem] border-t border-white/15 pt-12 sm:pt-16">
+                <p className="inline-flex items-center gap-2.5 font-mono text-xs tracking-[0.24em] text-sky-200/85 uppercase">
+                  <span aria-hidden className="inline-block size-2.5 rotate-45 bg-sky-200 shadow-[0_0_12px_#7dd3fc]" />
+                  25 décembre
+                </p>
+                <div className="mt-6 grid gap-8 lg:grid-cols-12 lg:items-end">
+                  <h2 className="font-sans text-[clamp(2.25rem,6.4vw,5.75rem)] leading-[0.98] font-black tracking-[-0.05em] text-white lg:col-span-7">
+                    Les résultats{" "}
+                    <span className="serif-italic font-normal text-sky-100">sont tombés</span>
+                  </h2>
+                  <div className="lg:col-span-5">
+                    <p className="font-sans text-5xl leading-none font-black tracking-[-0.06em] text-white">01</p>
+                    <p className="mt-3 font-sans text-2xl font-extrabold tracking-[-0.03em] text-white">
+                      Aurore boréale
+                    </p>
+                    <p className="serif-italic mt-1 text-xl text-sky-100">Amina Diallo</p>
+                    <p className="mt-4 text-base leading-relaxed text-sky-100/80 sm:text-lg">
+                      Le premier sapin, le podium et le classement complet de l&apos;édition 2026.
+                    </p>
+                    <Link
+                      href="/resultats"
+                      className={cn(
+                        buttonVariants(),
+                        "mt-6 inline-flex h-12 rounded-pill bg-white px-6 text-base font-semibold text-blue-950 hover:bg-sky-100",
+                      )}
+                    >
+                      Voir le classement
+                      <ArrowRight className="size-4" aria-hidden />
+                    </Link>
+                  </div>
+                </div>
+              </div>
+            </section>
+          ) : null}
 
           {/* ================================================================
               CHAPITRE 05 — FAQ
@@ -565,7 +602,7 @@ export function HomePage() {
                   <span className="serif-italic font-normal text-sky-100">fréquentes</span>
                 </h2>
                 <p className="mx-auto mt-4 max-w-xl text-[0.9375rem] leading-relaxed text-balance text-sky-100/75 sm:text-lg">
-                  L&apos;essentiel pour participer sereinement : inscriptions le 21, défi du 22 au 25 décembre.
+                  L&apos;essentiel pour participer sereinement : inscriptions le 21, défi du 22 au 24 décembre.
                 </p>
               </div>
 
@@ -590,7 +627,7 @@ export function HomePage() {
 
                   <div className="lg:col-span-6">
                     <p className="text-base leading-relaxed text-sky-100/80 sm:text-lg">
-                      Les inscriptions démarrent le lundi 21 décembre 2026. Le challenge commence le mardi 22 décembre à 00h00 et il est ouvert à tous les développeurs du Bénin.
+                      Les inscriptions démarrent le lundi 21 décembre 2026. Le challenge commence le mardi 22 décembre à 00h00 et se termine le jeudi 24 décembre à 23h59. Il est ouvert à tous les développeurs du Bénin.
                       Rejoins le groupe des participants pour suivre les annonces et échanger avec les autres devs.
                     </p>
 
@@ -630,6 +667,11 @@ export function HomePage() {
             <a href="#defi" className="inline-flex min-h-8 items-center transition-colors hover:text-white">Le défi</a>
             <a href="#dates" className="inline-flex min-h-8 items-center transition-colors hover:text-white">Les dates</a>
             <a href="#resultats" className="inline-flex min-h-8 items-center transition-colors hover:text-white">Le jury</a>
+            {showPublicResults ? (
+              <Link href="/resultats" className="inline-flex min-h-8 items-center transition-colors hover:text-white">
+                Résultats
+              </Link>
+            ) : null}
             <a href="#faq" className="inline-flex min-h-8 items-center transition-colors hover:text-white">FAQ</a>
           </nav>
         </div>

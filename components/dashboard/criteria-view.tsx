@@ -76,23 +76,20 @@ export function CriteriaView({
         id: "action",
         header: "Action",
         meta: { className: "text-right" },
-        cell: ({ row }) =>
-          !row.original.isDefault ? (
-            <AdminRowActions
-              label={`Actions pour le critère ${row.original.name}`}
-              actions={[
-                {
-                  kind: "delete",
-                  title: "Supprimer ce critère",
-                  description: `Le critère « ${row.original.name} » sera retiré du barème. Les notes déjà enregistrées pour ce critère ne seront plus prises en compte.`,
-                  successTitle: "Critère supprimé",
-                  onConfirm: () => removeCriterion(row.original.id),
-                },
-              ]}
-            />
-          ) : (
-            <span className="text-xs text-sky-100/45">Par défaut</span>
-          ),
+        cell: ({ row }) => (
+          <AdminRowActions
+            label={`Actions pour le critère ${row.original.name}`}
+            actions={[
+              {
+                kind: "delete",
+                title: "Supprimer ce critère",
+                description: `Le critère « ${row.original.name} » sera retiré du barème. Les notes déjà enregistrées pour ce critère ne seront plus prises en compte.`,
+                successTitle: "Critère supprimé",
+                onConfirm: () => removeCriterion(row.original.id),
+              },
+            ]}
+          />
+        ),
       },
     ];
   }, [isAdmin, removeCriterion]);
@@ -140,7 +137,7 @@ export function CriteriaView({
           </h1>
           <p className="max-w-2xl text-sm leading-relaxed text-sky-100/75 sm:text-base">
             {isAdmin
-              ? "Consulte le barème, ajoute un critère complémentaire ou retire ceux qui ne sont pas des critères de base."
+              ? "Consulte le barème, ajoute un critère ou retire ceux qui ne doivent plus compter."
               : "Voici le barème utilisé pour noter les sapins. Tu peux le lire ici avant d'évaluer."}
           </p>
         </div>
@@ -180,8 +177,8 @@ export function CriteriaView({
             <SheetHeader>
               <SheetTitle>Ajouter un critère</SheetTitle>
               <SheetDescription>
-                Les trois critères de base restent actifs. Tu peux en ajouter
-                d&apos;autres avant la délibération.
+                Tu peux ajouter un critère avant la délibération. Tous les
+                critères du barème comptent de la même façon.
               </SheetDescription>
             </SheetHeader>
             <form onSubmit={handleAddCriterion} className="flex min-h-0 flex-1 flex-col">

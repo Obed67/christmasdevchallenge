@@ -5,6 +5,7 @@ import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { isValidRole } from "@/lib/dashboard/access";
 import type { UserRole } from "@/lib/dashboard/types";
+import { DEFAULT_SUBMISSION_DEADLINE } from "@/lib/challenge/constants";
 import { getErrorMessage } from "@/lib/errors";
 
 const UUID_RE =
@@ -37,6 +38,8 @@ async function requireUser() {
 }
 
 function refreshDashboard() {
+  revalidatePath("/");
+  revalidatePath("/resultats");
   revalidatePath("/dashboard");
   revalidatePath("/dashboard/participants");
   revalidatePath("/dashboard/soumissions");
@@ -69,7 +72,7 @@ export async function saveMySubmissionAction(input: {
       .maybeSingle();
     const deadline =
       settingsError || typeof settings?.submission_deadline !== "string"
-        ? "2026-12-23T22:59:59.000Z"
+        ? DEFAULT_SUBMISSION_DEADLINE
         : settings.submission_deadline;
     if (new Date(deadline).getTime() < Date.now()) {
       return { ok: false, message: "Les dépôts sont clos : la date limite est dépassée." };
@@ -231,13 +234,12 @@ export async function removeCriterionAction(id: string) {
 
   const { data: criterion } = await supabase
     .from("criteria")
-    .select("id, is_default, name")
+    .select("id, name")
     .eq("id", id)
     .maybeSingle();
 
-  if (!criterion) return { ok: false, message: "Critère introuvable." };
-  if (criterion.is_default) {
-    return { ok: false, message: "Les critères de base ne peuvent pas être supprimés." };
+  if (!criterion) {
+    return { ok: false, message: "Critère introuvable." };
   }
 
   const { error } = await supabase.from("criteria").delete().eq("id", id);

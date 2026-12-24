@@ -1,6 +1,6 @@
 import { ImageResponse } from "next/og";
 
-export const alt = "Christmas Dev Challenge 2026 — inscriptions le 21, défi du 22 au 23, résultats le 25 décembre";
+export const alt = "Christmas Dev Challenge 2026 — inscriptions le 21, défi du 22 au 24, résultats le 25 décembre";
 export const size = {
   width: 1200,
   height: 630,
@@ -52,7 +52,7 @@ export default function OpenGraphImage() {
               lineHeight: 1.4,
             }}
           >
-            Inscriptions le 21 décembre · Défi du 22 au 23 · Résultats le 25
+            Inscriptions le 21 décembre · Défi du 22 au 24 · Résultats le 25
           </div>
         </div>
         <div

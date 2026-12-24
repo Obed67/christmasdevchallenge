@@ -4,9 +4,12 @@ alter table public.challenge_settings
   add column if not exists submission_deadline timestamptz;
 
 update public.challenge_settings
-set submission_deadline = '2026-12-23 23:59:59+01'
+set submission_deadline = '2026-12-24 23:59:59+01'
 where edition = '2026'
-  and submission_deadline is null;
+  and (
+    submission_deadline is null
+    or submission_deadline = '2026-12-23 23:59:59+01'
+  );
 
 drop policy if exists "Participant crée sa soumission" on public.submissions;
 create policy "Participant crée sa soumission"
