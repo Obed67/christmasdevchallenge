@@ -3,6 +3,7 @@
 import * as React from "react";
 import { UserPlus } from "lucide-react";
 import { AccessRestricted } from "@/components/dashboard/access-restricted";
+import { AdminRowActions } from "@/components/dashboard/admin-row-actions";
 import { canAccessRoute } from "@/lib/dashboard/access";
 import { useDashboardMutations } from "@/lib/dashboard/client-mutations";
 import type {
@@ -15,6 +16,9 @@ import {
   TablePagination,
   useDashboardPagination,
 } from "@/components/dashboard/table-pagination";
+import { DashboardDataTable } from "@/components/dashboard/data-table";
+import type { DashboardTableFeatures } from "@/components/dashboard/data-table-features";
+import type { ColumnDef } from "@tanstack/react-table";
 import { formatDashboardDate, formatDashboardDateTime } from "@/lib/dashboard/format";
 import { toastError, toastSuccess } from "@/components/ui/toast";
 import { getErrorMessage } from "@/lib/errors";
@@ -29,14 +33,6 @@ import {
   SheetHeader,
   SheetTitle,
 } from "@/components/ui/sheet";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
 import { cn } from "@/lib/utils";
 
 const SHEET_CLASS =
@@ -53,13 +49,141 @@ export function JuryView({
   submissions: SubmissionRecord[];
   evaluations: EvaluationRecord[];
 }) {
-  const { addJuryMember } = useDashboardMutations();
+  const { addJuryMember, deleteJuryMember } = useDashboardMutations();
   const [open, setOpen] = React.useState(false);
   const [fullName, setFullName] = React.useState("");
   const [email, setEmail] = React.useState("");
   const [specialty, setSpecialty] = React.useState("");
   const [submitting, setSubmitting] = React.useState(false);
   const pagination = useDashboardPagination(juryMembers, "jury", 8);
+
+  const columns = React.useMemo<ColumnDef<DashboardTableFeatures, JuryMemberRecord>[]>(
+    () => [
+      {
+        accessorKey: "fullName",
+        header: "Nom complet",
+        cell: ({ row }) => (
+          <span className="font-medium text-white">{row.original.fullName}</span>
+        ),
+      },
+      {
+        accessorKey: "email",
+        header: "Email",
+        cell: ({ row }) => <span className="text-sky-100/80">{row.original.email}</span>,
+      },
+      {
+        accessorKey: "status",
+        header: "Statut",
+        cell: ({ row }) => (
+          <span
+            className={cn(
+              "inline-flex items-center gap-1.5 text-xs font-medium",
+              row.original.status === "actif" ? "text-emerald-200" : "text-amber-200",
+            )}
+          >
+            <span
+              className={cn(
+                "size-1.5 rounded-full",
+                row.original.status === "actif" ? "bg-emerald-300" : "bg-amber-300",
+              )}
+              aria-hidden="true"
+            />
+            {row.original.status === "actif" ? "Actif" : "Invité"}
+          </span>
+        ),
+      },
+      {
+        accessorKey: "specialty",
+        header: "Spécialité",
+        cell: ({ row }) => (
+          <span className="text-sky-100/85">{row.original.specialty || "—"}</span>
+        ),
+      },
+      {
+        accessorKey: "addedBy",
+        header: "Ajouté par",
+        cell: ({ row }) => <span className="text-sky-100/75">{row.original.addedBy}</span>,
+      },
+      {
+        accessorKey: "addedAt",
+        header: "Date d'ajout",
+        cell: ({ row }) => (
+          <span className="text-xs text-sky-100/80">
+            {formatDashboardDate(row.original.addedAt)}
+          </span>
+        ),
+      },
+      {
+        id: "evaluations",
+        header: "Évaluations",
+        cell: ({ row }) => {
+          const doneCount = evaluations.filter(
+            (evaluation) =>
+              evaluation.juryId === row.original.id && evaluation.status === "soumise",
+          ).length;
+          return (
+            <span className="font-mono text-sm text-white">
+              {doneCount} / {submissions.length}
+            </span>
+          );
+        },
+      },
+      {
+        id: "drafts",
+        header: "Brouillons",
+        cell: ({ row }) => {
+          const draftCount = evaluations.filter(
+            (evaluation) =>
+              evaluation.juryId === row.original.id && evaluation.status === "brouillon",
+          ).length;
+          return <span className="font-mono text-sm text-white">{draftCount}</span>;
+        },
+      },
+      {
+        accessorKey: "lastSignInAt",
+        header: "Dernière connexion",
+        cell: ({ row }) => (
+          <span className="text-xs text-sky-100/80">
+            {formatDashboardDateTime(
+              row.original.lastSignInAt,
+              row.original.status === "invite" ? "Jamais" : "—",
+            )}
+          </span>
+        ),
+      },
+      {
+        id: "action",
+        header: "Action",
+        meta: { className: "text-right" },
+        cell: ({ row }) => (
+          <AdminRowActions
+            label={`Actions pour ${row.original.fullName}`}
+            actions={[
+              {
+                kind: "delete",
+                title:
+                  row.original.status === "invite"
+                    ? "Supprimer cette invitation"
+                    : "Supprimer ce membre du jury",
+                description:
+                  row.original.status === "invite"
+                    ? `L'invitation de ${row.original.fullName} sera annulée. Le lien reçu par e-mail ne fonctionnera plus.`
+                    : `Le compte de ${row.original.fullName} et toutes ses évaluations seront définitivement supprimés.`,
+                successTitle: "Jury mis à jour",
+                onConfirm: () =>
+                  deleteJuryMember({
+                    id: row.original.id,
+                    email: row.original.email,
+                    status: row.original.status,
+                  }),
+              },
+            ]}
+          />
+        ),
+      },
+    ],
+    [deleteJuryMember, evaluations, submissions.length],
+  );
 
   if (!canAccessRoute(user.effectiveRole, "jury")) {
     return (
@@ -92,10 +216,10 @@ export function JuryView({
   }
 
   return (
-    <div className="space-y-8">
+    <div className="min-w-0 space-y-6 sm:space-y-8">
       <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-        <div className="space-y-2">
-          <h1 className="text-3xl font-semibold tracking-tight text-white sm:text-4xl">
+        <div className="min-w-0 space-y-2">
+          <h1 className="text-2xl font-semibold tracking-tight text-white sm:text-4xl">
             Gestion du{" "}
             <span className="serif-italic font-normal text-sky-200">jury</span>
           </h1>
@@ -108,95 +232,19 @@ export function JuryView({
         <Button
           type="button"
           onClick={() => setOpen(true)}
-          className="h-10 rounded-full bg-white px-5 text-sm font-medium text-[#050a1a] hover:bg-white/90"
+          className="h-10 w-full rounded-full bg-white px-5 text-sm font-medium text-[#050a1a] hover:bg-white/90 sm:w-auto"
         >
           <UserPlus className="size-4" aria-hidden="true" />
           Ajouter
         </Button>
       </header>
 
-      <div className="criteria-glass overflow-hidden rounded-[1.75rem]">
-        <Table>
-          <TableHeader>
-            <TableRow className="hover:bg-transparent">
-              <TableHead className="px-5 py-3.5">Nom complet</TableHead>
-              <TableHead className="px-5 py-3.5">Email</TableHead>
-              <TableHead className="px-5 py-3.5">Statut</TableHead>
-              <TableHead className="px-5 py-3.5">Spécialité</TableHead>
-              <TableHead className="px-5 py-3.5">Ajouté par</TableHead>
-              <TableHead className="px-5 py-3.5">Date d&apos;ajout</TableHead>
-              <TableHead className="px-5 py-3.5">Évaluations</TableHead>
-              <TableHead className="px-5 py-3.5">Brouillons</TableHead>
-              <TableHead className="px-5 py-3.5">Dernière connexion</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {pagination.pageItems.map((member) => {
-              const doneCount = evaluations.filter(
-                (e) => e.juryId === member.id && e.status === "soumise",
-              ).length;
-              const draftCount = evaluations.filter(
-                (e) => e.juryId === member.id && e.status === "brouillon",
-              ).length;
-
-              return (
-                <TableRow key={member.id}>
-                  <TableCell className="px-5 py-4 font-medium text-white">
-                    {member.fullName}
-                  </TableCell>
-                  <TableCell className="px-5 py-4 text-sky-100/80">{member.email}</TableCell>
-                  <TableCell className="px-5 py-4">
-                    <span
-                      className={cn(
-                        "inline-flex items-center gap-1.5 text-xs font-medium",
-                        member.status === "actif" ? "text-emerald-200" : "text-amber-200",
-                      )}
-                    >
-                      <span
-                        className={cn(
-                          "size-1.5 rounded-full",
-                          member.status === "actif" ? "bg-emerald-300" : "bg-amber-300",
-                        )}
-                        aria-hidden="true"
-                      />
-                      {member.status === "actif" ? "Actif" : "Invité"}
-                    </span>
-                  </TableCell>
-                  <TableCell className="px-5 py-4 text-sky-100/85">
-                    {member.specialty || "—"}
-                  </TableCell>
-                  <TableCell className="px-5 py-4 text-sky-100/75">
-                    {member.addedBy}
-                  </TableCell>
-                  <TableCell className="px-5 py-4 text-xs text-sky-100/80">
-                    {formatDashboardDate(member.addedAt)}
-                  </TableCell>
-                  <TableCell className="px-5 py-4 font-mono text-sm text-white">
-                    {doneCount} / {submissions.length}
-                  </TableCell>
-                  <TableCell className="px-5 py-4 font-mono text-sm text-white">
-                    {draftCount}
-                  </TableCell>
-                  <TableCell className="px-5 py-4 text-xs text-sky-100/80">
-                    {formatDashboardDateTime(
-                      member.lastSignInAt,
-                      member.status === "invite" ? "Jamais" : "—",
-                    )}
-                  </TableCell>
-                </TableRow>
-              );
-            })}
-            {juryMembers.length === 0 && (
-              <TableRow>
-                <TableCell colSpan={9} className="px-5 py-8 text-center text-sm text-sky-100/60">
-                  Aucun membre du jury pour le moment. Ajoute un premier membre
-                  pour ouvrir l&apos;espace d&apos;évaluation.
-                </TableCell>
-              </TableRow>
-            )}
-          </TableBody>
-        </Table>
-      </div>
+      <DashboardDataTable
+        columns={columns}
+        data={pagination.pageItems}
+        getRowId={(row) => row.id}
+        emptyMessage="Aucun membre du jury pour le moment. Ajoute un premier membre pour ouvrir l'espace d'évaluation."
+      />
 
       <TablePagination
         page={pagination.page}
@@ -212,8 +260,8 @@ export function JuryView({
             <SheetTitle>Ajouter un membre du jury</SheetTitle>
             <SheetDescription>
               Si la personne a déjà un compte, elle passe immédiatement au rôle
-              jury. Sinon, l&apos;invitation est enregistrée jusqu&apos;à sa
-              première connexion avec cet e-mail.
+              jury. Sinon, un e-mail d&apos;invitation lui permet de créer son
+              mot de passe et d&apos;ouvrir l&apos;espace d&apos;évaluation.
             </SheetDescription>
           </SheetHeader>
 

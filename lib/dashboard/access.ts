@@ -45,6 +45,13 @@ export const DASHBOARD_NAV_ITEMS: DashboardNavItem[] = [
     roles: ["admin", "jury"],
   },
   {
+    key: "criteres",
+    href: "/dashboard/criteres",
+    label: "Critères",
+    shortLabel: "Critères",
+    roles: ["admin", "jury"],
+  },
+  {
     key: "ma-soumission",
     href: "/dashboard/ma-soumission",
     label: "Ma soumission",

@@ -3,6 +3,10 @@
 import { useRouter } from "next/navigation";
 import {
   addCriterionAction,
+  deleteEvaluationAction,
+  deleteJuryMemberAction,
+  deleteParticipantAction,
+  deleteSubmissionAction,
   removeCriterionAction,
   saveEvaluationAction,
   saveMySubmissionAction,
@@ -40,6 +44,11 @@ export function useDashboardMutations() {
     addCriterion: async (input: { name: string; description: string; maxScore: number }) =>
       refreshIfOk(await addCriterionAction(input)),
     removeCriterion: async (id: string) => refreshIfOk(await removeCriterionAction(id)),
+    deleteParticipant: async (id: string) => refreshIfOk(await deleteParticipantAction(id)),
+    deleteSubmission: async (id: string) => refreshIfOk(await deleteSubmissionAction(id)),
+    deleteJuryMember: async (input: { id: string; email: string; status: "actif" | "invite" }) =>
+      refreshIfOk(await deleteJuryMemberAction(input)),
+    deleteEvaluation: async (id: string) => refreshIfOk(await deleteEvaluationAction(id)),
     saveEvaluation: async (input: {
       submissionId: string;
       scores: Record<string, number>;

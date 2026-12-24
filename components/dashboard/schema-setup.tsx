@@ -1,8 +1,8 @@
 export function SchemaSetup() {
   return (
-    <section className="criteria-glass w-full rounded-[1.5rem] p-6 sm:p-8">
+    <section className="criteria-glass w-full min-w-0 rounded-[1.5rem] p-4 sm:p-8">
       <p className="font-mono text-xs tracking-wide text-sky-200/80 uppercase">Configuration requise</p>
-      <h1 className="mt-3 text-2xl font-semibold tracking-tight text-white sm:text-3xl">
+      <h1 className="mt-3 text-xl font-semibold tracking-tight text-white sm:text-3xl">
         Les tables du challenge ne sont pas encore créées
       </h1>
       <p className="mt-3 max-w-3xl text-sm leading-relaxed text-sky-100/75 sm:text-base">

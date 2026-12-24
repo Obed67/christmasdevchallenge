@@ -3,7 +3,9 @@
 import * as React from "react";
 import { ExternalLink, Search } from "lucide-react";
 import { AccessRestricted } from "@/components/dashboard/access-restricted";
+import { AdminRowActions } from "@/components/dashboard/admin-row-actions";
 import { canAccessRoute } from "@/lib/dashboard/access";
+import { useDashboardMutations } from "@/lib/dashboard/client-mutations";
 import type {
   DashboardUser,
   ParticipantRecord,
@@ -14,15 +16,10 @@ import {
   TablePagination,
   useDashboardPagination,
 } from "@/components/dashboard/table-pagination";
+import { DashboardDataTable } from "@/components/dashboard/data-table";
+import type { DashboardTableFeatures } from "@/components/dashboard/data-table-features";
 import { cn } from "@/lib/utils";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
+import type { ColumnDef } from "@tanstack/react-table";
 
 type StatusFilter = "tous" | "inscrit" | "soumis" | "evalue";
 
@@ -42,11 +39,13 @@ export function ParticipantsView({
   participants: ParticipantRecord[];
   submissions: SubmissionRecord[];
 }) {
+  const { deleteParticipant } = useDashboardMutations();
   const [query, setQuery] = React.useState("");
   const [statusFilter, setStatusFilter] = React.useState<StatusFilter>("tous");
 
-  const submissionByParticipant = new Map(
-    submissions.map((submission) => [submission.participantId, submission]),
+  const submissionByParticipant = React.useMemo(
+    () => new Map(submissions.map((submission) => [submission.participantId, submission])),
+    [submissions],
   );
 
   const normalized = query.trim().toLowerCase();
@@ -59,7 +58,120 @@ export function ParticipantsView({
       (p.projectTitle ?? "").toLowerCase().includes(normalized)
     );
   });
-  const pagination = useDashboardPagination(filtered, `${query}|${statusFilter}`, 8);
+  const pagination = useDashboardPagination(filtered, `${query}|${statusFilter}`, 10);
+
+  const columns = React.useMemo<ColumnDef<DashboardTableFeatures, ParticipantRecord>[]>(
+    () => [
+      {
+        accessorKey: "fullName",
+        header: "Nom complet",
+        cell: ({ row }) => (
+          <span className="font-medium text-white">{row.original.fullName}</span>
+        ),
+      },
+      {
+        accessorKey: "email",
+        header: "Email",
+        cell: ({ row }) => <span className="text-sky-100/80">{row.original.email}</span>,
+      },
+      {
+        accessorKey: "status",
+        header: "Statut",
+        cell: ({ row }) => <StatusText status={row.original.status} />,
+      },
+      {
+        accessorKey: "projectTitle",
+        header: "Projet",
+        cell: ({ row }) =>
+          row.original.projectTitle ?? <span className="text-sky-100/40">—</span>,
+      },
+      {
+        id: "stack",
+        header: "Stack",
+        cell: ({ row }) => {
+          const stackLabel = row.original.stack?.length
+            ? row.original.stack.join(" · ")
+            : "—";
+          return (
+            <span
+              className="block max-w-[10rem] truncate text-xs text-sky-100/80 sm:max-w-[14rem]"
+              title={row.original.stack?.length ? stackLabel : undefined}
+            >
+              {stackLabel}
+            </span>
+          );
+        },
+      },
+      {
+        id: "github",
+        header: "GitHub",
+        cell: ({ row }) =>
+          row.original.githubUrl ? (
+            <a
+              href={row.original.githubUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-1 text-xs font-medium text-sky-100/75 hover:text-white"
+            >
+              <span>Ouvrir</span>
+              <ExternalLink className="size-3" aria-hidden="true" />
+            </a>
+          ) : (
+            <span className="text-xs text-sky-100/40">—</span>
+          ),
+      },
+      {
+        accessorKey: "registeredAt",
+        header: "Inscription",
+        cell: ({ row }) => (
+          <span className="text-xs text-sky-100/80">
+            {formatDashboardDate(row.original.registeredAt)}
+          </span>
+        ),
+      },
+      {
+        id: "submittedAt",
+        header: "Soumission",
+        cell: ({ row }) => {
+          const submission = submissionByParticipant.get(row.original.id);
+          return (
+            <span className="text-xs text-sky-100/80">
+              {submission ? formatDashboardDateTime(submission.submittedAt) : "—"}
+            </span>
+          );
+        },
+      },
+      {
+        accessorKey: "lastSignInAt",
+        header: "Dernière connexion",
+        cell: ({ row }) => (
+          <span className="text-xs text-sky-100/80">
+            {formatDashboardDateTime(row.original.lastSignInAt)}
+          </span>
+        ),
+      },
+      {
+        id: "action",
+        header: "Action",
+        meta: { className: "text-right" },
+        cell: ({ row }) => (
+          <AdminRowActions
+            label={`Actions pour ${row.original.fullName}`}
+            actions={[
+              {
+                kind: "delete",
+                title: "Supprimer ce participant",
+                description: `Le compte de ${row.original.fullName}, sa soumission et les évaluations associées seront définitivement supprimés.`,
+                successTitle: "Participant supprimé",
+                onConfirm: () => deleteParticipant(row.original.id),
+              },
+            ]}
+          />
+        ),
+      },
+    ],
+    [deleteParticipant, submissionByParticipant],
+  );
 
   if (!canAccessRoute(user.effectiveRole, "participants")) {
     return (
@@ -71,9 +183,9 @@ export function ParticipantsView({
   }
 
   return (
-    <div className="space-y-7">
+    <div className="min-w-0 space-y-6 sm:space-y-7">
       <header className="space-y-2">
-        <h1 className="text-3xl font-semibold tracking-tight text-white sm:text-4xl">
+        <h1 className="text-2xl font-semibold tracking-tight text-white sm:text-4xl">
           Participants{" "}
           <span className="serif-italic font-normal text-sky-200">inscrits</span>
         </h1>
@@ -117,78 +229,16 @@ export function ParticipantsView({
         </div>
       </div>
 
-      <div className="criteria-glass overflow-hidden rounded-[1.75rem]">
-        <Table>
-          <TableHeader>
-            <TableRow className="hover:bg-transparent">
-              <TableHead className="px-5 py-3.5">Nom complet</TableHead>
-              <TableHead className="px-5 py-3.5">Email</TableHead>
-              <TableHead className="px-5 py-3.5">Statut</TableHead>
-              <TableHead className="px-5 py-3.5">Projet</TableHead>
-              <TableHead className="px-5 py-3.5">Stack</TableHead>
-              <TableHead className="px-5 py-3.5">GitHub</TableHead>
-              <TableHead className="px-5 py-3.5">Inscription</TableHead>
-              <TableHead className="px-5 py-3.5">Soumission</TableHead>
-              <TableHead className="px-5 py-3.5">Dernière connexion</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {pagination.pageItems.map((p) => {
-              const submission = submissionByParticipant.get(p.id);
-              return (
-                <TableRow key={p.id}>
-                  <TableCell className="px-5 py-4 font-medium text-white">
-                    {p.fullName}
-                  </TableCell>
-                  <TableCell className="px-5 py-4 text-sky-100/80">{p.email}</TableCell>
-                  <TableCell className="px-5 py-4">
-                    <StatusText status={p.status} />
-                  </TableCell>
-                  <TableCell className="px-5 py-4 text-sky-100/85">
-                    {p.projectTitle ?? <span className="text-sky-100/40">—</span>}
-                  </TableCell>
-                  <TableCell className="whitespace-normal px-5 py-4 text-xs text-sky-100/80">
-                    {p.stack?.length ? p.stack.join(" · ") : "—"}
-                  </TableCell>
-                  <TableCell className="px-5 py-4">
-                    {p.githubUrl ? (
-                      <a
-                        href={p.githubUrl}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="inline-flex items-center gap-1 text-xs font-medium text-sky-100/75 hover:text-white"
-                      >
-                        <span>Ouvrir</span>
-                        <ExternalLink className="size-3" aria-hidden="true" />
-                      </a>
-                    ) : (
-                      <span className="text-xs text-sky-100/40">—</span>
-                    )}
-                  </TableCell>
-                  <TableCell className="px-5 py-4 text-xs text-sky-100/80">
-                    {formatDashboardDate(p.registeredAt)}
-                  </TableCell>
-                  <TableCell className="px-5 py-4 text-xs text-sky-100/80">
-                    {submission ? formatDashboardDateTime(submission.submittedAt) : "—"}
-                  </TableCell>
-                  <TableCell className="px-5 py-4 text-xs text-sky-100/80">
-                    {formatDashboardDateTime(p.lastSignInAt)}
-                  </TableCell>
-                </TableRow>
-              );
-            })}
-            {filtered.length === 0 && (
-              <TableRow>
-                <TableCell colSpan={9} className="px-5 py-8 text-center text-sm text-sky-100/60">
-                  {participants.length === 0
-                    ? "Aucun participant n'est encore inscrit."
-                    : "Aucun participant ne correspond à ta recherche."}
-                </TableCell>
-              </TableRow>
-            )}
-          </TableBody>
-        </Table>
-      </div>
+      <DashboardDataTable
+        columns={columns}
+        data={pagination.pageItems}
+        getRowId={(row) => row.id}
+        emptyMessage={
+          participants.length === 0
+            ? "Aucun participant n'est encore inscrit."
+            : "Aucun participant ne correspond à ta recherche."
+        }
+      />
 
       <TablePagination
         page={pagination.page}

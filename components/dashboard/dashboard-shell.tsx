@@ -1,12 +1,13 @@
 "use client";
 
 import * as React from "react";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname, useRouter, useSelectedLayoutSegment } from "next/navigation";
 import {
   Award,
   ClipboardCheck,
   FolderGit2,
   LayoutDashboard,
+  ListChecks,
   Scale,
   Send,
   Users,
@@ -27,14 +28,33 @@ const NAV_ICONS: Record<DashboardRouteKey, DashboardNavGroup["items"][number]["i
   soumissions: FolderGit2,
   jury: Scale,
   evaluation: ClipboardCheck,
+  criteres: ListChecks,
   "ma-soumission": Send,
   resultats: Award,
 };
 
-function getCurrentNavKey(pathname: string): DashboardRouteKey {
-  const match = DASHBOARD_NAV_ITEMS.find((item) =>
-    item.href === "/dashboard" ? pathname === "/dashboard" : pathname.startsWith(item.href),
-  );
+function normalizePathname(pathname: string) {
+  if (pathname.length > 1 && pathname.endsWith("/")) {
+    return pathname.slice(0, -1);
+  }
+  return pathname;
+}
+
+function getCurrentNavKey(pathname: string, segment: string | null): DashboardRouteKey {
+  if (segment) {
+    const bySegment = DASHBOARD_NAV_ITEMS.find((item) => item.key === segment);
+    if (bySegment) return bySegment.key;
+  }
+
+  const normalized = normalizePathname(pathname);
+  const match = [...DASHBOARD_NAV_ITEMS]
+    .sort((a, b) => b.href.length - a.href.length)
+    .find((item) =>
+      item.href === "/dashboard"
+        ? normalized === "/dashboard"
+        : normalized === item.href || normalized.startsWith(`${item.href}/`),
+    );
+
   return match?.key ?? "overview";
 }
 
@@ -48,6 +68,7 @@ export function DashboardShell({
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
+  const segment = useSelectedLayoutSegment();
   const router = useRouter();
   const [signingOut, setSigningOut] = React.useState(false);
 
@@ -55,7 +76,7 @@ export function DashboardShell({
     () => getNavItemsForRole(user.effectiveRole),
     [user.effectiveRole],
   );
-  const active = getCurrentNavKey(pathname);
+  const active = getCurrentNavKey(pathname, segment);
 
   const nav = React.useMemo<DashboardNavGroup[]>(
     () => [
@@ -85,7 +106,7 @@ export function DashboardShell({
   }
 
   return (
-    <div className="dashboard-app relative h-svh w-full overflow-hidden">
+    <div className="dashboard-app relative h-svh w-full min-w-0 overflow-hidden">
       <AppDashboardShell
         className="relative z-10 h-full"
         theme="dark"

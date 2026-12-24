@@ -1118,11 +1118,29 @@ body.past-hero::before {
 }
 
 .dashboard-app [data-slot="table"] {
+  min-width: max-content;
   color: var(--dash-text);
 }
 
 .dashboard-app [data-slot="table-head"] {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: var(--dash-card);
   color: var(--dash-muted);
+}
+
+.dashboard-app .dashboard-data-table-scroll {
+  max-height: min(70dvh, 40rem);
+  overflow: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+.dashboard-app [data-slot="table-header"] {
+  position: sticky;
+  top: 0;
+  z-index: 2;
 }
 
 .dashboard-app [data-slot="table-row"],
