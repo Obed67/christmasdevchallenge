@@ -3,6 +3,7 @@
 import * as React from "react";
 import { UserPlus } from "lucide-react";
 import { AccessRestricted } from "@/components/dashboard/access-restricted";
+import { AdminRowActions } from "@/components/dashboard/admin-row-actions";
 import { canAccessRoute } from "@/lib/dashboard/access";
 import { useDashboardMutations } from "@/lib/dashboard/client-mutations";
 import type {
@@ -48,7 +49,7 @@ export function JuryView({
   submissions: SubmissionRecord[];
   evaluations: EvaluationRecord[];
 }) {
-  const { addJuryMember } = useDashboardMutations();
+  const { addJuryMember, deleteJuryMember } = useDashboardMutations();
   const [open, setOpen] = React.useState(false);
   const [fullName, setFullName] = React.useState("");
   const [email, setEmail] = React.useState("");
@@ -150,8 +151,38 @@ export function JuryView({
           </span>
         ),
       },
+      {
+        id: "action",
+        header: "Action",
+        meta: { className: "text-right" },
+        cell: ({ row }) => (
+          <AdminRowActions
+            label={`Actions pour ${row.original.fullName}`}
+            actions={[
+              {
+                kind: "delete",
+                title:
+                  row.original.status === "invite"
+                    ? "Supprimer cette invitation"
+                    : "Supprimer ce membre du jury",
+                description:
+                  row.original.status === "invite"
+                    ? `L'invitation de ${row.original.fullName} sera annulée. Le lien reçu par e-mail ne fonctionnera plus.`
+                    : `Le compte de ${row.original.fullName} et toutes ses évaluations seront définitivement supprimés.`,
+                successTitle: "Jury mis à jour",
+                onConfirm: () =>
+                  deleteJuryMember({
+                    id: row.original.id,
+                    email: row.original.email,
+                    status: row.original.status,
+                  }),
+              },
+            ]}
+          />
+        ),
+      },
     ],
-    [evaluations, submissions.length],
+    [deleteJuryMember, evaluations, submissions.length],
   );
 
   if (!canAccessRoute(user.effectiveRole, "jury")) {
@@ -229,8 +260,8 @@ export function JuryView({
             <SheetTitle>Ajouter un membre du jury</SheetTitle>
             <SheetDescription>
               Si la personne a déjà un compte, elle passe immédiatement au rôle
-              jury. Sinon, l&apos;invitation est enregistrée jusqu&apos;à sa
-              première connexion avec cet e-mail.
+              jury. Sinon, un e-mail d&apos;invitation lui permet de créer son
+              mot de passe et d&apos;ouvrir l&apos;espace d&apos;évaluation.
             </SheetDescription>
           </SheetHeader>
 

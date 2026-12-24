@@ -1,9 +1,9 @@
 "use client";
 
 import * as React from "react";
-import Link from "next/link";
 import { ExternalLink, Search } from "lucide-react";
 import { AccessRestricted } from "@/components/dashboard/access-restricted";
+import { AdminRowActions } from "@/components/dashboard/admin-row-actions";
 import { canAccessRoute } from "@/lib/dashboard/access";
 import { useDashboardMutations } from "@/lib/dashboard/client-mutations";
 import { getSubmissionAverage } from "@/lib/dashboard/rank";
@@ -72,7 +72,7 @@ export function SubmissionsView({
   evaluations: EvaluationRecord[];
   submissionDeadline: string | null;
 }) {
-  const { updateSubmissionDeadline } = useDashboardMutations();
+  const { updateSubmissionDeadline, deleteSubmission } = useDashboardMutations();
   const [query, setQuery] = React.useState("");
   const [statusFilter, setStatusFilter] = React.useState<StatusFilter>("tous");
   const formattedDeadline = toDatetimeLocalValue(submissionDeadline);
@@ -133,11 +133,18 @@ export function SubmissionsView({
       {
         id: "stack",
         header: "Stack",
-        cell: ({ row }) => (
-          <span className="text-xs whitespace-normal text-sky-100/80">
-            {row.original.stack.length > 0 ? row.original.stack.join(" · ") : "—"}
-          </span>
-        ),
+        cell: ({ row }) => {
+          const stackLabel =
+            row.original.stack.length > 0 ? row.original.stack.join(" · ") : "—";
+          return (
+            <span
+              className="block max-w-[10rem] truncate text-xs text-sky-100/80 sm:max-w-[14rem]"
+              title={row.original.stack.length > 0 ? stackLabel : undefined}
+            >
+              {stackLabel}
+            </span>
+          );
+        },
       },
       {
         id: "links",
@@ -207,23 +214,27 @@ export function SubmissionsView({
         header: "Action",
         meta: { className: "text-right" },
         cell: ({ row }) => (
-          <Button
-            nativeButton={false}
-            render={
-              <Link
-                href={`/dashboard/evaluation?submission=${encodeURIComponent(row.original.id)}`}
-              />
-            }
-            variant="outline"
-            size="sm"
-            className="border-white/18 bg-white/8 text-white hover:bg-white/15"
-          >
-            Évaluer
-          </Button>
+          <AdminRowActions
+            label={`Actions pour ${row.original.projectTitle}`}
+            actions={[
+              {
+                kind: "link",
+                label: "Évaluer",
+                href: `/dashboard/evaluation?submission=${encodeURIComponent(row.original.id)}`,
+              },
+              {
+                kind: "delete",
+                title: "Supprimer cette soumission",
+                description: `Le sapin « ${row.original.projectTitle} » et toutes ses évaluations seront définitivement supprimés. Le compte participant reste actif.`,
+                successTitle: "Soumission supprimée",
+                onConfirm: () => deleteSubmission(row.original.id),
+              },
+            ]}
+          />
         ),
       },
     ],
-    [criteria, evaluations, juryMembers.length],
+    [criteria, deleteSubmission, evaluations, juryMembers.length],
   );
 
   if (!canAccessRoute(user.effectiveRole, "soumissions")) {

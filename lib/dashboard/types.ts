@@ -6,6 +6,7 @@ export type DashboardRouteKey =
   | "soumissions"
   | "jury"
   | "evaluation"
+  | "criteres"
   | "ma-soumission"
   | "resultats";
 

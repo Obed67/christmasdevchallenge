@@ -1,30 +1,31 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
+import {
+  getSafeNextPath,
+  isAuthEmailOtpType,
+  withAuthOk,
+} from "@/lib/auth/redirect";
 
-function getSafeNextPath(next: string | null) {
-  if (next && next.startsWith("/") && !next.startsWith("//")) {
-    return next;
-  }
-  return "/dashboard";
+function getRedirectBase(request: Request, origin: string) {
+  const forwardedHost = request.headers.get("x-forwarded-host");
+  const isLocalEnv = process.env.NODE_ENV === "development";
+  return !isLocalEnv && forwardedHost ? `https://${forwardedHost}` : origin;
 }
 
 export async function GET(request: Request) {
   const { searchParams, origin } = new URL(request.url);
   const code = searchParams.get("code");
+  const tokenHash = searchParams.get("token_hash");
+  const type = searchParams.get("type");
   const next = getSafeNextPath(searchParams.get("next"));
+  const base = getRedirectBase(request, origin);
 
   if (code) {
     const supabase = await createClient();
     const { error } = await supabase.auth.exchangeCodeForSession(code);
 
     if (!error) {
-      const forwardedHost = request.headers.get("x-forwarded-host");
-      const isLocalEnv = process.env.NODE_ENV === "development";
-      const base = !isLocalEnv && forwardedHost ? `https://${forwardedHost}` : origin;
-      const redirectUrl = new URL(next, base);
-      redirectUrl.searchParams.set("auth", "ok");
-
-      return NextResponse.redirect(redirectUrl);
+      return NextResponse.redirect(new URL(withAuthOk(next), base));
     }
 
     const errorUrl = new URL("/auth/auth-code-error", origin);
@@ -32,7 +33,29 @@ export async function GET(request: Request) {
     return NextResponse.redirect(errorUrl);
   }
 
-  const missingCodeUrl = new URL("/auth/auth-code-error", origin);
-  missingCodeUrl.searchParams.set("message", "Code d’autorisation manquant.");
-  return NextResponse.redirect(missingCodeUrl);
+  if (tokenHash && isAuthEmailOtpType(type)) {
+    const supabase = await createClient();
+    const { error } = await supabase.auth.verifyOtp({
+      type,
+      token_hash: tokenHash,
+    });
+
+    if (!error) {
+      const destination =
+        type === "invite"
+          ? "/auth/reset-password?from=invite"
+          : type === "recovery"
+            ? "/auth/reset-password"
+            : next;
+      return NextResponse.redirect(new URL(withAuthOk(destination), base));
+    }
+
+    const errorUrl = new URL("/auth/auth-code-error", origin);
+    errorUrl.searchParams.set("message", error.message);
+    return NextResponse.redirect(errorUrl);
+  }
+
+  const sessionUrl = new URL("/auth/callback/session", origin);
+  sessionUrl.searchParams.set("next", next);
+  return NextResponse.redirect(sessionUrl);
 }

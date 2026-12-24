@@ -210,6 +210,11 @@ create policy "Mise à jour profil soi-même ou admin"
     or (auth.uid() = id and role = public.current_user_role())
   );
 
+drop policy if exists "Admin supprime les profils" on public.profiles;
+create policy "Admin supprime les profils"
+  on public.profiles for delete
+  using (public.current_user_role() = 'admin' and id <> auth.uid());
+
 -- Politiques : jury_invitations (admin uniquement)
 drop policy if exists "Admin gère les invitations jury" on public.jury_invitations;
 create policy "Admin gère les invitations jury"
@@ -261,6 +266,11 @@ create policy "Participant modifie sa soumission ou admin"
     )
   );
 
+drop policy if exists "Admin supprime les soumissions" on public.submissions;
+create policy "Admin supprime les soumissions"
+  on public.submissions for delete
+  using (public.current_user_role() = 'admin');
+
 -- Politiques : criteria
 drop policy if exists "Lecture critères pour tous les connectés" on public.criteria;
 create policy "Lecture critères pour tous les connectés"
@@ -303,6 +313,19 @@ create policy "Admin modifie les paramètres"
   on public.challenge_settings for all
   using (public.current_user_role() = 'admin')
   with check (public.current_user_role() = 'admin');
+
+-- Droits Data API : sans GRANT, même service_role reçoit 42501.
+grant usage on schema public to authenticated, service_role;
+
+grant select, insert, update, delete on table public.profiles to authenticated, service_role;
+grant select, insert, update, delete on table public.jury_invitations to authenticated, service_role;
+grant select, insert, update, delete on table public.submissions to authenticated, service_role;
+grant select, insert, update, delete on table public.criteria to authenticated, service_role;
+grant select, insert, update, delete on table public.evaluations to authenticated, service_role;
+grant select, insert, update, delete on table public.challenge_settings to authenticated, service_role;
+
+grant execute on function public.current_user_role() to authenticated, service_role;
+grant execute on function public.admin_last_sign_ins() to authenticated;
 
 -- Après exécution, promeus ton compte administrateur :
 -- update public.profiles set role = 'admin' where lower(email) = lower('TON_EMAIL');

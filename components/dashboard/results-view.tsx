@@ -3,6 +3,7 @@
 import * as React from "react";
 import { Award, ExternalLink, Eye, EyeOff, Trophy } from "lucide-react";
 import { ResultsWaitingLetter } from "@/components/dashboard/results-waiting-letter";
+import { AdminRowActions } from "@/components/dashboard/admin-row-actions";
 import { DashboardDataTable } from "@/components/dashboard/data-table";
 import type { DashboardTableFeatures } from "@/components/dashboard/data-table-features";
 import type { ColumnDef } from "@tanstack/react-table";
@@ -21,7 +22,7 @@ export function ResultsView({
   resultsPublished: boolean;
   ranked: RankedSubmission[];
 }) {
-  const { toggleResultsPublished } = useDashboardMutations();
+  const { toggleResultsPublished, deleteSubmission } = useDashboardMutations();
   const role = user.effectiveRole;
   const participantId = user.id;
 
@@ -104,8 +105,31 @@ export function ResultsView({
           </div>
         ),
       },
+      ...(role === "admin"
+        ? [
+            {
+              id: "action",
+              header: "Action",
+              meta: { className: "text-right" },
+              cell: ({ row }: { row: { original: RankedSubmission } }) => (
+                <AdminRowActions
+                  label={`Actions pour ${row.original.submission.projectTitle}`}
+                  actions={[
+                    {
+                      kind: "delete",
+                      title: "Supprimer cette soumission",
+                      description: `Le sapin « ${row.original.submission.projectTitle} » et toutes ses évaluations seront définitivement supprimés.`,
+                      successTitle: "Soumission supprimée",
+                      onConfirm: () => deleteSubmission(row.original.submission.id),
+                    },
+                  ]}
+                />
+              ),
+            } satisfies ColumnDef<DashboardTableFeatures, RankedSubmission>,
+          ]
+        : []),
     ],
-    [],
+    [deleteSubmission, role],
   );
 
   // Vue Participant avant publication

@@ -9,12 +9,11 @@ import {
   ExternalLink,
   FolderGit2,
   Globe,
-  Plus,
   Save,
   Search,
-  Trash2,
 } from "lucide-react";
 import { AccessRestricted } from "@/components/dashboard/access-restricted";
+import { AdminRowActions } from "@/components/dashboard/admin-row-actions";
 import { canAccessRoute } from "@/lib/dashboard/access";
 import { useDashboardMutations } from "@/lib/dashboard/client-mutations";
 import {
@@ -31,14 +30,6 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import {
-  Sheet,
-  SheetContent,
-  SheetDescription,
-  SheetFooter,
-  SheetHeader,
-  SheetTitle,
-} from "@/components/ui/sheet";
 import { cn } from "@/lib/utils";
 import type {
   CriterionRecord,
@@ -46,9 +37,6 @@ import type {
   EvaluationRecord,
   SubmissionRecord,
 } from "@/lib/dashboard/types";
-
-const SHEET_CLASS =
-  "w-full overflow-y-auto border-[#6a87a3] bg-[#4d6d8c] text-[#f2f7fb] sm:max-w-xl [&_[data-slot=sheet-title]]:text-[#f2f7fb] [&_[data-slot=sheet-description]]:text-[#c5d4e2]";
 
 type QueueFilter = "tous" | "a_noter" | "brouillon" | "evalue";
 
@@ -90,14 +78,10 @@ export function EvaluationView({
   const router = useRouter();
   const searchParams = useSearchParams();
   const selectedId = searchParams.get("submission");
-  const { saveEvaluation, addCriterion, removeCriterion } = useDashboardMutations();
+  const { saveEvaluation, deleteSubmission } = useDashboardMutations();
 
-  const [criterionOpen, setCriterionOpen] = React.useState(false);
   const [query, setQuery] = React.useState("");
   const [queueFilter, setQueueFilter] = React.useState<QueueFilter>("tous");
-  const [newCritName, setNewCritName] = React.useState("");
-  const [newCritDesc, setNewCritDesc] = React.useState("");
-  const [newCritMax, setNewCritMax] = React.useState("20");
 
   const juryId = user.id;
 
@@ -124,7 +108,7 @@ export function EvaluationView({
   const selectedSubmission = selectedId
     ? submissions.find((submission) => submission.id === selectedId) ?? null
     : null;
-  const pagination = useDashboardPagination(queue, `${query}|${queueFilter}`, 3);
+  const pagination = useDashboardPagination(queue, `${query}|${queueFilter}`, 6);
   const maxTotal = criteria.reduce((sum, criterion) => sum + criterion.maxScore, 0);
 
   const openSubmission = React.useCallback(
@@ -239,81 +223,43 @@ export function EvaluationView({
         meta: { className: "text-right" },
         cell: ({ row }) => {
           const status = myEvalStatus(evalBySubmission.get(row.original.id));
+          const gradeLabel = status === "evalue" ? "Revoir" : "Noter";
+          if (user.effectiveRole !== "admin") {
+            return (
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => openSubmission(row.original.id)}
+                className="border-white/18 bg-white/8 text-white hover:bg-white/15"
+              >
+                {gradeLabel}
+              </Button>
+            );
+          }
           return (
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={() => openSubmission(row.original.id)}
-              className="border-white/18 bg-white/8 text-white hover:bg-white/15"
-            >
-              {status === "evalue" ? "Revoir" : "Noter"}
-            </Button>
+            <AdminRowActions
+              label={`Actions pour ${row.original.projectTitle}`}
+              actions={[
+                {
+                  kind: "item",
+                  label: gradeLabel,
+                  onSelect: () => openSubmission(row.original.id),
+                },
+                {
+                  kind: "delete",
+                  title: "Supprimer cette soumission",
+                  description: `Le sapin « ${row.original.projectTitle} » et toutes ses évaluations seront définitivement supprimés.`,
+                  successTitle: "Soumission supprimée",
+                  onConfirm: () => deleteSubmission(row.original.id),
+                },
+              ]}
+            />
           );
         },
       },
     ],
-    [criteria, evalBySubmission, maxTotal, openSubmission],
-  );
-
-  const criteriaColumns = React.useMemo<ColumnDef<DashboardTableFeatures, CriterionRecord>[]>(
-    () => [
-      {
-        accessorKey: "name",
-        header: "Critère",
-        cell: ({ row }) => (
-          <span className="font-medium text-white">{row.original.name}</span>
-        ),
-      },
-      {
-        accessorKey: "description",
-        header: "Description",
-        cell: ({ row }) => (
-          <span className="whitespace-normal text-sky-100/75">
-            {row.original.description || "—"}
-          </span>
-        ),
-      },
-      {
-        accessorKey: "maxScore",
-        header: "Barème",
-        cell: ({ row }) => (
-          <span className="font-mono text-sky-200">/ {row.original.maxScore}</span>
-        ),
-      },
-      {
-        id: "action",
-        header: "Action",
-        meta: { className: "text-right" },
-        cell: ({ row }) =>
-          !row.original.isDefault ? (
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon-sm"
-              aria-label={`Supprimer le critère ${row.original.name}`}
-              onClick={async () => {
-                try {
-                  const res = await removeCriterion(row.original.id);
-                  if (!res.ok) {
-                    toastError(res.message);
-                    return;
-                  }
-                  toastSuccess(res.message, "Critère supprimé");
-                } catch (error) {
-                  toastError(getErrorMessage(error));
-                }
-              }}
-              className="text-sky-100/70 hover:bg-rose-400/12 hover:text-white"
-            >
-              <Trash2 className="size-3.5" aria-hidden="true" />
-            </Button>
-          ) : (
-            <span className="text-xs text-sky-100/45">Par défaut</span>
-          ),
-      },
-    ],
-    [removeCriterion],
+    [criteria, deleteSubmission, evalBySubmission, maxTotal, openSubmission, user.effectiveRole],
   );
 
   if (!canAccessRoute(user.effectiveRole, "evaluation")) {
@@ -352,28 +298,6 @@ export function EvaluationView({
       index === -1 ? 0 : (index + direction + gradingQueue.length) % gradingQueue.length;
     const next = gradingQueue[nextIndex];
     if (next) openSubmission(next.id);
-  }
-
-  async function handleAddCriterion(e: React.FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    try {
-      const res = await addCriterion({
-        name: newCritName,
-        description: newCritDesc,
-        maxScore: Number(newCritMax) || 20,
-      });
-      if (!res.ok) {
-        toastError(res.message, "Critère invalide");
-        return;
-      }
-      toastSuccess(res.message, "Critère ajouté");
-      setNewCritName("");
-      setNewCritDesc("");
-      setNewCritMax("20");
-      setCriterionOpen(false);
-    } catch (error) {
-      toastError(getErrorMessage(error));
-    }
   }
 
   return (
@@ -415,16 +339,6 @@ export function EvaluationView({
                 noter.
               </p>
             </div>
-            {user.effectiveRole === "admin" && (
-              <Button
-                type="button"
-                onClick={() => setCriterionOpen(true)}
-                className="h-10 w-full rounded-full bg-white px-5 text-sm font-medium text-[#050a1a] hover:bg-white/90 sm:w-auto"
-              >
-                <Plus className="size-4" aria-hidden="true" />
-                Ajouter un critère
-              </Button>
-            )}
           </header>
 
           <div className="grid grid-cols-1 gap-3 min-[420px]:grid-cols-3">
@@ -484,87 +398,7 @@ export function EvaluationView({
             total={pagination.total}
             onPageChange={pagination.setPage}
           />
-
-          {user.effectiveRole === "admin" && (
-            <section className="space-y-3">
-              <h2 className="text-lg font-semibold text-white">Critères d&apos;évaluation</h2>
-              <DashboardDataTable
-                columns={criteriaColumns}
-                data={criteria}
-                getRowId={(row) => row.id}
-                emptyMessage="Aucun critère d'évaluation n'est encore configuré."
-              />
-            </section>
-          )}
         </>
-      )}
-
-      {user.effectiveRole === "admin" && (
-        <Sheet open={criterionOpen} onOpenChange={setCriterionOpen}>
-          <SheetContent className={SHEET_CLASS}>
-            <SheetHeader>
-              <SheetTitle>Ajouter un critère</SheetTitle>
-              <SheetDescription>
-                Les trois critères de base restent actifs. Tu peux en ajouter
-                d&apos;autres avant la délibération.
-              </SheetDescription>
-            </SheetHeader>
-            <form onSubmit={handleAddCriterion} className="flex min-h-0 flex-1 flex-col">
-              <div className="space-y-4 px-4">
-                <div className="space-y-1.5">
-                  <Label htmlFor="crit-name" className="text-[#f2f7fb]">
-                    Nom du critère
-                  </Label>
-                  <Input
-                    id="crit-name"
-                    type="text"
-                    required
-                    value={newCritName}
-                    onChange={(e) => setNewCritName(e.target.value)}
-                    placeholder="Ex. : Ambiance sonore & interactions"
-                    className="h-10 border-[#6a87a3] bg-[#456684] text-[#f2f7fb] placeholder:text-[#c5d4e2]"
-                  />
-                </div>
-                <div className="space-y-1.5">
-                  <Label htmlFor="crit-desc" className="text-[#f2f7fb]">
-                    Description courte
-                  </Label>
-                  <Input
-                    id="crit-desc"
-                    type="text"
-                    value={newCritDesc}
-                    onChange={(e) => setNewCritDesc(e.target.value)}
-                    placeholder="Ce que le jury observe sur ce point"
-                    className="h-10 border-[#6a87a3] bg-[#456684] text-[#f2f7fb] placeholder:text-[#c5d4e2]"
-                  />
-                </div>
-                <div className="space-y-1.5">
-                  <Label htmlFor="crit-max" className="text-[#f2f7fb]">
-                    Barème maximum
-                  </Label>
-                  <Input
-                    id="crit-max"
-                    type="number"
-                    min={5}
-                    max={100}
-                    value={newCritMax}
-                    onChange={(e) => setNewCritMax(e.target.value)}
-                    className="h-10 w-28 border-[#6a87a3] bg-[#456684] font-mono text-[#f2f7fb]"
-                  />
-                </div>
-              </div>
-              <SheetFooter>
-                <Button
-                  type="submit"
-                  className="h-10 rounded-full bg-[#f2f7fb] text-[#1b3148] hover:bg-white"
-                >
-                  <Plus className="size-4" aria-hidden="true" />
-                  Ajouter le critère
-                </Button>
-              </SheetFooter>
-            </form>
-          </SheetContent>
-        </Sheet>
       )}
     </div>
   );

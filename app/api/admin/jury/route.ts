@@ -5,6 +5,7 @@ import { hasSupabaseEnv } from "@/lib/supabase/env";
 import { isValidRole } from "@/lib/dashboard/access";
 import { getLoggedFetch } from "@/lib/http/log-fetch";
 import { getErrorMessage } from "@/lib/errors";
+import { getAppOrigin, getAuthCallbackUrl } from "@/lib/auth/redirect";
 
 interface AddJuryPayload {
   fullName?: string;
@@ -144,8 +145,14 @@ export async function POST(request: Request) {
       global: { fetch: getLoggedFetch("server") },
     });
 
+    const redirectTo = getAuthCallbackUrl(
+      getAppOrigin(request),
+      "/auth/reset-password?from=invite",
+    );
+
     const { error: inviteError } = await adminClient.auth.admin.inviteUserByEmail(email, {
       data: { full_name: fullName, role: "jury", specialty },
+      redirectTo,
     });
 
     if (inviteError) {

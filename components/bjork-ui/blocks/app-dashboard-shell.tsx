@@ -370,7 +370,10 @@ export function AppDashboardShell({
 
   const series = useMemo(() => getSeries(range), [getSeries, range]);
   const rangeLong = RANGES.find((r) => r.id === range)?.long ?? "";
-  const activeLabel = nav.flatMap((g) => g.items).find((i) => i.id === active)?.label ?? "Overview";
+  const activeLabel =
+    nav.flatMap((g) => g.items).find((i) => i.id === active)?.label ??
+    nav[0]?.items[0]?.label ??
+    "Vue d'ensemble";
 
   const navigate = (id: string) => {
     if (activeProp === undefined) setActive(id);

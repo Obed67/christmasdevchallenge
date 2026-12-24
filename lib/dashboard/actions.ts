@@ -2,9 +2,13 @@
 
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { isValidRole } from "@/lib/dashboard/access";
 import type { UserRole } from "@/lib/dashboard/types";
 import { getErrorMessage } from "@/lib/errors";
+
+const UUID_RE =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 async function requireUser() {
   const supabase = await createClient();
@@ -38,6 +42,7 @@ function refreshDashboard() {
   revalidatePath("/dashboard/soumissions");
   revalidatePath("/dashboard/jury");
   revalidatePath("/dashboard/evaluation");
+  revalidatePath("/dashboard/criteres");
   revalidatePath("/dashboard/ma-soumission");
   revalidatePath("/dashboard/resultats");
 }
@@ -242,6 +247,173 @@ export async function removeCriterionAction(id: string) {
 
   refreshDashboard();
   return { ok: true, message: `Critère « ${criterion.name} » supprimé.` };
+  } catch (error) {
+    return { ok: false, message: getErrorMessage(error) };
+  }
+}
+
+async function requireAdmin() {
+  const context = await requireUser();
+  if (!context.user || context.role !== "admin") {
+    return { ...context, admin: null, error: "Seul un administrateur peut supprimer cet élément." };
+  }
+
+  const admin = createAdminClient();
+  if (!admin) {
+    return {
+      ...context,
+      admin: null,
+      error: "La clé d'administration Supabase n'est pas configurée.",
+    };
+  }
+
+  return { ...context, admin, error: null };
+}
+
+export async function deleteParticipantAction(id: string) {
+  try {
+    const { supabase, user, admin, error } = await requireAdmin();
+    if (error || !user || !admin) return { ok: false, message: error ?? "Suppression impossible." };
+    if (!UUID_RE.test(id)) return { ok: false, message: "Participant introuvable." };
+    if (id === user.id) {
+      return { ok: false, message: "Tu ne peux pas supprimer ton propre compte." };
+    }
+
+    const { data: profile } = await supabase
+      .from("profiles")
+      .select("id, role, full_name")
+      .eq("id", id)
+      .maybeSingle();
+
+    if (!profile) return { ok: false, message: "Participant introuvable." };
+    if (profile.role !== "participant") {
+      return { ok: false, message: "Seuls les comptes participants peuvent être supprimés ici." };
+    }
+
+    const { error: deleteError } = await admin.auth.admin.deleteUser(id);
+    if (deleteError) {
+      return { ok: false, message: getErrorMessage(deleteError) };
+    }
+
+    refreshDashboard();
+    return { ok: true, message: `${profile.full_name} a été supprimé.` };
+  } catch (error) {
+    return { ok: false, message: getErrorMessage(error) };
+  }
+}
+
+export async function deleteSubmissionAction(id: string) {
+  try {
+    const { supabase, admin, error } = await requireAdmin();
+    if (error || !admin) return { ok: false, message: error ?? "Suppression impossible." };
+    if (!UUID_RE.test(id)) return { ok: false, message: "Soumission introuvable." };
+
+    const { data: submission } = await supabase
+      .from("submissions")
+      .select("id, project_title")
+      .eq("id", id)
+      .maybeSingle();
+
+    if (!submission) return { ok: false, message: "Soumission introuvable." };
+
+    const { error: deleteError } = await supabase.from("submissions").delete().eq("id", id);
+    if (deleteError) {
+      return { ok: false, message: getErrorMessage(deleteError) };
+    }
+
+    refreshDashboard();
+    return { ok: true, message: `La soumission « ${submission.project_title} » a été supprimée.` };
+  } catch (error) {
+    return { ok: false, message: getErrorMessage(error) };
+  }
+}
+
+export async function deleteJuryMemberAction(input: {
+  id: string;
+  email: string;
+  status: "actif" | "invite";
+}) {
+  try {
+    const { supabase, user, admin, error } = await requireAdmin();
+    if (error || !user || !admin) return { ok: false, message: error ?? "Suppression impossible." };
+
+    const email = input.email.trim().toLowerCase();
+    if (!email) return { ok: false, message: "Membre du jury introuvable." };
+
+    const { data: profile } = await supabase
+      .from("profiles")
+      .select("id, role, full_name, email")
+      .ilike("email", email)
+      .maybeSingle();
+
+    if (profile?.id === user.id) {
+      return { ok: false, message: "Tu ne peux pas supprimer ton propre compte." };
+    }
+    if (profile?.role === "admin") {
+      return { ok: false, message: "Un compte administrateur ne peut pas être supprimé ici." };
+    }
+
+    const { error: inviteError } = await supabase
+      .from("jury_invitations")
+      .delete()
+      .ilike("email", email);
+    if (inviteError) {
+      return { ok: false, message: getErrorMessage(inviteError) };
+    }
+
+    if (profile?.role === "jury") {
+      const { error: deleteError } = await admin.auth.admin.deleteUser(profile.id);
+      if (deleteError) {
+        return { ok: false, message: getErrorMessage(deleteError) };
+      }
+    } else if (input.status === "actif" && UUID_RE.test(input.id) && input.id !== user.id) {
+      const { data: activeProfile } = await supabase
+        .from("profiles")
+        .select("id, role")
+        .eq("id", input.id)
+        .maybeSingle();
+      if (activeProfile?.role === "jury") {
+        const { error: deleteError } = await admin.auth.admin.deleteUser(activeProfile.id);
+        if (deleteError) {
+          return { ok: false, message: getErrorMessage(deleteError) };
+        }
+      }
+    }
+
+    refreshDashboard();
+    return {
+      ok: true,
+      message:
+        input.status === "invite"
+          ? `L'invitation de ${email} a été supprimée.`
+          : `${profile?.full_name ?? email} a été retiré du jury.`,
+    };
+  } catch (error) {
+    return { ok: false, message: getErrorMessage(error) };
+  }
+}
+
+export async function deleteEvaluationAction(id: string) {
+  try {
+    const { supabase, admin, error } = await requireAdmin();
+    if (error || !admin) return { ok: false, message: error ?? "Suppression impossible." };
+    if (!UUID_RE.test(id)) return { ok: false, message: "Évaluation introuvable." };
+
+    const { data: evaluation } = await supabase
+      .from("evaluations")
+      .select("id")
+      .eq("id", id)
+      .maybeSingle();
+
+    if (!evaluation) return { ok: false, message: "Évaluation introuvable." };
+
+    const { error: deleteError } = await supabase.from("evaluations").delete().eq("id", id);
+    if (deleteError) {
+      return { ok: false, message: getErrorMessage(deleteError) };
+    }
+
+    refreshDashboard();
+    return { ok: true, message: "L'évaluation a été supprimée." };
   } catch (error) {
     return { ok: false, message: getErrorMessage(error) };
   }

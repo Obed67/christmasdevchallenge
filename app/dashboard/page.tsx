@@ -1,5 +1,10 @@
+import type { Metadata } from "next";
 import { OverviewView } from "@/components/dashboard/overview-view";
 import { getDashboardContext } from "@/lib/dashboard/session";
+
+export const metadata: Metadata = {
+  title: { absolute: "Vue d'ensemble · Christmas Dev Challenge" },
+};
 
 export default async function DashboardPage() {
   const { user, initialData } = await getDashboardContext();

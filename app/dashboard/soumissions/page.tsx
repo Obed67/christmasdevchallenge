@@ -1,5 +1,10 @@
+import type { Metadata } from "next";
 import { SubmissionsView } from "@/components/dashboard/submissions-view";
 import { getDashboardContext } from "@/lib/dashboard/session";
+
+export const metadata: Metadata = {
+  title: "Soumissions",
+};
 
 export default async function SubmissionsPage() {
   const { user, initialData } = await getDashboardContext();

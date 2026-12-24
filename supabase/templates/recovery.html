@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Réinitialise ton mot de passe · Christmas Dev Challenge</title>
+  </head>
+  <body style="margin:0;padding:0;background:#ffffff;color:#1b3148;">
+    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#ffffff;padding:32px 16px;">
+      <tr>
+        <td align="center">
+          <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:560px;background:#ffffff;border:1px solid #e2e8f0;border-radius:24px;overflow:hidden;">
+            <tr>
+              <td style="padding:28px 32px 12px;text-align:center;font-family:Georgia,'Times New Roman',serif;font-size:28px;line-height:1;color:#1b3148;">
+                ❄
+              </td>
+            </tr>
+            <tr>
+              <td style="padding:0 32px 8px;text-align:center;font-family:Arial,Helvetica,sans-serif;font-size:12px;letter-spacing:0.16em;text-transform:uppercase;color:#64748b;">
+                Christmas Dev Challenge 2026
+              </td>
+            </tr>
+            <tr>
+              <td style="padding:8px 32px 0;text-align:center;font-family:Georgia,'Times New Roman',serif;font-size:30px;line-height:1.2;color:#0f172a;">
+                Choisis un nouveau mot de passe
+              </td>
+            </tr>
+            <tr>
+              <td style="padding:16px 32px 0;font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.7;color:#334155;">
+                Tu as demandé à réinitialiser ton mot de passe. Clique ci-dessous pour en choisir un nouveau.
+              </td>
+            </tr>
+            <tr>
+              <td align="center" style="padding:28px 32px 8px;">
+                <a href="{{ if .RedirectTo }}{{ .RedirectTo }}&token_hash={{ .TokenHash }}&type=recovery{{ else }}{{ .ConfirmationURL }}{{ end }}" style="display:inline-block;background:#1b3148;color:#ffffff;text-decoration:none;font-family:Arial,Helvetica,sans-serif;font-size:15px;font-weight:700;padding:14px 28px;border-radius:999px;">
+                  Réinitialiser mon mot de passe
+                </a>
+              </td>
+            </tr>
+            <tr>
+              <td style="padding:16px 32px 0;font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:1.6;color:#64748b;">
+                Si le bouton ne fonctionne pas, copie cette adresse dans ton navigateur :<br />
+                <span style="color:#1b3148;word-break:break-all;">{{ if .RedirectTo }}{{ .RedirectTo }}&token_hash={{ .TokenHash }}&type=recovery{{ else }}{{ .ConfirmationURL }}{{ end }}</span>
+              </td>
+            </tr>
+            <tr>
+              <td style="padding:28px 32px;font-family:Arial,Helvetica,sans-serif;font-size:12px;line-height:1.6;color:#64748b;text-align:center;">
+                Si tu n’es pas à l’origine de cette demande, ignore cet e-mail. Ton mot de passe actuel reste inchangé.
+              </td>
+            </tr>
+          </table>
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>

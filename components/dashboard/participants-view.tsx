@@ -3,7 +3,9 @@
 import * as React from "react";
 import { ExternalLink, Search } from "lucide-react";
 import { AccessRestricted } from "@/components/dashboard/access-restricted";
+import { AdminRowActions } from "@/components/dashboard/admin-row-actions";
 import { canAccessRoute } from "@/lib/dashboard/access";
+import { useDashboardMutations } from "@/lib/dashboard/client-mutations";
 import type {
   DashboardUser,
   ParticipantRecord,
@@ -37,6 +39,7 @@ export function ParticipantsView({
   participants: ParticipantRecord[];
   submissions: SubmissionRecord[];
 }) {
+  const { deleteParticipant } = useDashboardMutations();
   const [query, setQuery] = React.useState("");
   const [statusFilter, setStatusFilter] = React.useState<StatusFilter>("tous");
 
@@ -55,7 +58,7 @@ export function ParticipantsView({
       (p.projectTitle ?? "").toLowerCase().includes(normalized)
     );
   });
-  const pagination = useDashboardPagination(filtered, `${query}|${statusFilter}`, 8);
+  const pagination = useDashboardPagination(filtered, `${query}|${statusFilter}`, 10);
 
   const columns = React.useMemo<ColumnDef<DashboardTableFeatures, ParticipantRecord>[]>(
     () => [
@@ -85,11 +88,19 @@ export function ParticipantsView({
       {
         id: "stack",
         header: "Stack",
-        cell: ({ row }) => (
-          <span className="text-xs whitespace-normal text-sky-100/80">
-            {row.original.stack?.length ? row.original.stack.join(" · ") : "—"}
-          </span>
-        ),
+        cell: ({ row }) => {
+          const stackLabel = row.original.stack?.length
+            ? row.original.stack.join(" · ")
+            : "—";
+          return (
+            <span
+              className="block max-w-[10rem] truncate text-xs text-sky-100/80 sm:max-w-[14rem]"
+              title={row.original.stack?.length ? stackLabel : undefined}
+            >
+              {stackLabel}
+            </span>
+          );
+        },
       },
       {
         id: "github",
@@ -139,8 +150,27 @@ export function ParticipantsView({
           </span>
         ),
       },
+      {
+        id: "action",
+        header: "Action",
+        meta: { className: "text-right" },
+        cell: ({ row }) => (
+          <AdminRowActions
+            label={`Actions pour ${row.original.fullName}`}
+            actions={[
+              {
+                kind: "delete",
+                title: "Supprimer ce participant",
+                description: `Le compte de ${row.original.fullName}, sa soumission et les évaluations associées seront définitivement supprimés.`,
+                successTitle: "Participant supprimé",
+                onConfirm: () => deleteParticipant(row.original.id),
+              },
+            ]}
+          />
+        ),
+      },
     ],
-    [submissionByParticipant],
+    [deleteParticipant, submissionByParticipant],
   );
 
   if (!canAccessRoute(user.effectiveRole, "participants")) {

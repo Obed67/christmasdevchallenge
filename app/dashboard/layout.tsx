@@ -5,7 +5,10 @@ import { DashboardShell } from "@/components/dashboard/dashboard-shell";
 import { SiteLoader } from "@/components/ui/site-loader";
 
 export const metadata: Metadata = {
-  title: "Tableau de bord · Christmas Dev Challenge",
+  title: {
+    default: "Tableau de bord · Christmas Dev Challenge",
+    template: "%s · Christmas Dev Challenge",
+  },
   description:
     "Espace multi-rôles du Christmas Dev Challenge 2026 pour les administrateurs, le jury et les participants.",
 };
