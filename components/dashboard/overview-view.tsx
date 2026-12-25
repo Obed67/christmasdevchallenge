@@ -24,12 +24,13 @@ import {
   YAxis,
 } from "recharts";
 import { formatDashboardDeadline } from "@/lib/dashboard/format";
-import type {
-  DashboardUser,
-  EvaluationRecord,
-  JuryMemberRecord,
-  ParticipantRecord,
-  SubmissionRecord,
+import {
+  countActiveJuryMembers,
+  type DashboardUser,
+  type EvaluationRecord,
+  type JuryMemberRecord,
+  type ParticipantRecord,
+  type SubmissionRecord,
 } from "@/lib/dashboard/types";
 import {
   ChartContainer,
@@ -89,7 +90,8 @@ export function OverviewView({
   if (role === "admin") {
     const submittedEvals = evaluations.filter((e) => e.status === "soumise").length;
     const draftEvals = evaluations.filter((e) => e.status === "brouillon").length;
-    const totalExpectedEvals = Math.max(submissions.length * juryMembers.length, 0);
+    const activeJuryCount = countActiveJuryMembers(juryMembers);
+    const totalExpectedEvals = Math.max(submissions.length * activeJuryCount, 0);
     const remainingEvals = Math.max(totalExpectedEvals - submittedEvals, 0);
 
     const participantStatusData = [

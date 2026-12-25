@@ -56,6 +56,11 @@ export interface JuryMemberRecord {
   addedAt: string;
   addedBy: string;
   lastSignInAt?: string | null;
+  isAdmin?: boolean;
+}
+
+export function countActiveJuryMembers(juryMembers: JuryMemberRecord[]) {
+  return juryMembers.filter((member) => member.status === "actif").length;
 }
 
 export interface CriterionRecord {
