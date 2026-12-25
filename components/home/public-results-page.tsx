@@ -323,7 +323,7 @@ export function PublicResultsPage({
                 Les sapins sont en délibération.
               </h1>
               <p className="mt-6 font-[family-name:var(--font-display)] text-xl italic text-sky-100/80 sm:text-3xl">
-                Reviens le 25 décembre.
+                Bientôt...
               </p>
             </div>
           </section>
