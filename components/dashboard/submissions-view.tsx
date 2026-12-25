@@ -25,12 +25,13 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
-import type {
-  CriterionRecord,
-  DashboardUser,
-  EvaluationRecord,
-  JuryMemberRecord,
-  SubmissionRecord,
+import {
+  countActiveJuryMembers,
+  type CriterionRecord,
+  type DashboardUser,
+  type EvaluationRecord,
+  type JuryMemberRecord,
+  type SubmissionRecord,
 } from "@/lib/dashboard/types";
 
 type StatusFilter = "tous" | SubmissionRecord["status"];
@@ -76,6 +77,7 @@ export function SubmissionsView({
   const [query, setQuery] = React.useState("");
   const [statusFilter, setStatusFilter] = React.useState<StatusFilter>("tous");
   const formattedDeadline = toDatetimeLocalValue(submissionDeadline);
+  const activeJuryCount = countActiveJuryMembers(juryMembers);
   const [deadlineDraftState, setDeadlineDraftState] = React.useState({
     source: submissionDeadline,
     value: formattedDeadline,
@@ -188,7 +190,7 @@ export function SubmissionsView({
           const { count } = getSubmissionAverage(row.original.id, criteria, evaluations);
           return (
             <span className="font-mono text-xs text-white">
-              {count} / {juryMembers.length}
+              {count} / {activeJuryCount}
             </span>
           );
         },
@@ -234,7 +236,7 @@ export function SubmissionsView({
         ),
       },
     ],
-    [criteria, deleteSubmission, evaluations, juryMembers.length],
+    [activeJuryCount, criteria, deleteSubmission, evaluations],
   );
 
   if (!canAccessRoute(user.effectiveRole, "soumissions")) {

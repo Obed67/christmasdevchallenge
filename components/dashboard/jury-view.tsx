@@ -155,31 +155,34 @@ export function JuryView({
         id: "action",
         header: "Action",
         meta: { className: "text-right" },
-        cell: ({ row }) => (
-          <AdminRowActions
-            label={`Actions pour ${row.original.fullName}`}
-            actions={[
-              {
-                kind: "delete",
-                title:
-                  row.original.status === "invite"
-                    ? "Supprimer cette invitation"
-                    : "Supprimer ce membre du jury",
-                description:
-                  row.original.status === "invite"
-                    ? `L'invitation de ${row.original.fullName} sera annulée. Le lien reçu par e-mail ne fonctionnera plus.`
-                    : `Le compte de ${row.original.fullName} et toutes ses évaluations seront définitivement supprimés.`,
-                successTitle: "Jury mis à jour",
-                onConfirm: () =>
-                  deleteJuryMember({
-                    id: row.original.id,
-                    email: row.original.email,
-                    status: row.original.status,
-                  }),
-              },
-            ]}
-          />
-        ),
+        cell: ({ row }) =>
+          row.original.isAdmin ? (
+            <span className="text-xs text-sky-100/55">Compte admin</span>
+          ) : (
+            <AdminRowActions
+              label={`Actions pour ${row.original.fullName}`}
+              actions={[
+                {
+                  kind: "delete",
+                  title:
+                    row.original.status === "invite"
+                      ? "Supprimer cette invitation"
+                      : "Supprimer ce membre du jury",
+                  description:
+                    row.original.status === "invite"
+                      ? `L'invitation de ${row.original.fullName} sera annulée. Le lien reçu par e-mail ne fonctionnera plus.`
+                      : `Le compte de ${row.original.fullName} et toutes ses évaluations seront définitivement supprimés.`,
+                  successTitle: "Jury mis à jour",
+                  onConfirm: () =>
+                    deleteJuryMember({
+                      id: row.original.id,
+                      email: row.original.email,
+                      status: row.original.status,
+                    }),
+                },
+              ]}
+            />
+          ),
       },
     ],
     [deleteJuryMember, evaluations, submissions.length],

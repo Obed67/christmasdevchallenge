@@ -160,6 +160,20 @@ export function mapDashboardData(input: {
       };
     });
 
+  const adminJury: JuryMemberRecord[] = input.profiles
+    .filter((profile) => profile.role === "admin")
+    .map((profile) => ({
+      id: profile.id,
+      fullName: profile.full_name,
+      email: profile.email,
+      specialty: profile.specialty || "Administration",
+      status: "actif" as const,
+      addedAt: profile.created_at,
+      addedBy: "Administration",
+      lastSignInAt: resolveLastSignIn(profile.id, profile.last_seen_at),
+      isAdmin: true,
+    }));
+
   const activeJury: JuryMemberRecord[] = input.profiles
     .filter((profile) => profile.role === "jury")
     .map((profile) => {
@@ -173,10 +187,13 @@ export function mapDashboardData(input: {
         addedAt: invitation?.created_at ?? profile.created_at,
         addedBy: resolveAddedBy(invitation?.invited_by),
         lastSignInAt: resolveLastSignIn(profile.id, profile.last_seen_at),
+        isAdmin: false,
       };
     });
 
-  const activeEmails = new Set(activeJury.map((member) => member.email.toLowerCase()));
+  const activeEmails = new Set(
+    [...adminJury, ...activeJury].map((member) => member.email.toLowerCase()),
+  );
   const invitedJury: JuryMemberRecord[] = input.invitations
     .filter((invitation) => !activeEmails.has(invitation.email.toLowerCase()))
     .map((invitation) => ({
@@ -188,6 +205,7 @@ export function mapDashboardData(input: {
       addedAt: invitation.created_at,
       addedBy: resolveAddedBy(invitation.invited_by),
       lastSignInAt: null,
+      isAdmin: false,
     }));
 
   const evaluations: EvaluationRecord[] = input.evaluations.map((evaluation) => {
@@ -207,7 +225,7 @@ export function mapDashboardData(input: {
   return {
     participants,
     submissions,
-    juryMembers: [...activeJury, ...invitedJury],
+    juryMembers: [...adminJury, ...activeJury, ...invitedJury],
     criteria,
     evaluations,
     resultsPublished: input.resultsPublished,
