@@ -1,6 +1,6 @@
 const LINES = [
   { text: "Les sapins sont en délibération.", tone: "strong" },
-  { text: "Reviens le 25 décembre.", tone: "soft" },
+  { text: "Bientôt...", tone: "soft" },
 ] as const;
 
 export function ResultsWaitingLetter() {
